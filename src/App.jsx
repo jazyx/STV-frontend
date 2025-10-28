@@ -1,34 +1,54 @@
 /**
- * frontend/src/App.jsx
+ * src/App.jsx
  */
- 
+
+
 import {
   BrowserRouter as Router,
   Routes,
-  Route
+  Route,
+  Navigate
 } from 'react-router-dom'
-import './App.css'
-import { Ping } from './components/Ping'
-import { Page1 } from './pages/Page1'
-import { Page2 } from './pages/Page2'
-import { NotFound } from './pages/NotFound'
-import { APIProvider } from './contexts/APIContext'
+import { Provider } from './contexts/'
+import {
+  Frame,
+  Admin,
+  Choose,
+  Settings,
+  Watch
+} from './pages/'
 
 
-function App() {
+export const App = (props) => {
+
+
   return (
     <Router>
-      <APIProvider>
+      <Provider>
         <Routes>
-          <Route index element={<Page1 />} />
-          <Route path="/page1" element={<Page1 />} />
-          <Route path="/page2" element={<Page2 />} />
-          <Route path="/ping" element={<Ping />} />
-          <Route path="*" element={<NotFound />} />
+          {/* PUBLIC ROUTES */}
+          <Route
+            path="/"
+            element={<Frame />}
+          >
+            {/* Paths wrapped by Frame go here */}
+            {/* Paths that end with /* will ignore extra params */}
+            <Route index element={<Choose />} />
+            <Route path="admin" element={<Admin />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="watch" element={<Watch />} />
+
+            {/* Redirect to / instead of 404 */}
+            <Route path="*" element={
+              <Navigate
+                to="/"
+                replace={true}
+              />}
+            />
+            
+          </Route>
         </Routes>
-      </APIProvider>
+      </Provider>
     </Router>
   )
 }
-
-export default App
