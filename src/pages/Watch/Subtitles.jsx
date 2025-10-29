@@ -8,14 +8,14 @@ import { FilmContext } from '../../contexts'
 
 
 export const Subtitles = () => {
-  const { videoTime, timings } = useContext(FilmContext)
+  const { videoTime, subTimings } = useContext(FilmContext)
 
-  if (!timings) { return }
+  if (!subTimings) { return }
 
-  const timing = timings.find(({ start, end }) => (
+  const timings = subTimings.find(({ start, end }) => (
     start <= videoTime && end > videoTime
   ))
-  const subtitle = timing?.html
+  const subtitle = timings?.html
 
   if (!subtitle) { return }
 

@@ -3,32 +3,42 @@
  */
 
 
-import { useContext, useEffect } from 'react'
+import { useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { WindowContext, FilmContext } from '../../contexts'
 import { Loading } from './Loading'
 import { Player } from './Player'
 import { Subtitles } from './Subtitles'
 import { Transcript } from './Transcript'
+import { Controls } from './Controls'
 
 
 const HEIGHT_FOR_TRANSCRIPT = 240
 const WIDTH_FOR_TRANSCRIPT  = 480
+const SIZE_FOR_CONTROLS     = 64
 
 
 export const Watch = () => {
   const navigate = useNavigate()
-  const { width, height, ratio } = useContext(WindowContext)
+  const { width, height } = useContext(WindowContext)
   const {
     loading,
     film,
     videoId,
     setCurrentTime,
+    transTimings,
     jumpTo,
     jumpToTime
   } = useContext(FilmContext)
+
+  if (loading.length) {
+    return <Loading />
+  }
+
+
   const { aspect } = film
-  // console.log({ width, height, ratio, aspect })
+  let flexed = false 
+  let controlsClass
 
 
   const props = {
@@ -38,6 +48,8 @@ export const Watch = () => {
     videoId
   }
 
+  // Maximize video size if transcript is not to be shown
+  const adjust = !!transTimings.length + 0 // 0 | 1
 
   // Set film.width and .height to ensure the video fills the
   // width of the window. Player needs width, height and videoId.
@@ -46,9 +58,9 @@ export const Watch = () => {
   //   * Divide by aspect to get video height
   //   * Limit height to window height
   //   * Multiply by aspect to get max width
+  const availableWidth = width - adjust * WIDTH_FOR_TRANSCRIPT
 
   const sideWidth = (() => {
-    const availableWidth = width - WIDTH_FOR_TRANSCRIPT
     const videoHeight = Math.min(height, availableWidth / aspect)
     return videoHeight * aspect
   })()
@@ -57,9 +69,9 @@ export const Watch = () => {
   //   * Calculate remaining height
   //   * Multiply by aspect to get video width
   //   * Limit to window width to get max width
+  const availableHeight = height - adjust * HEIGHT_FOR_TRANSCRIPT
 
   const topWidth = (() => {
-    const availableHeight = height - HEIGHT_FOR_TRANSCRIPT
     return Math.min(width, availableHeight * aspect)
   })()
 
@@ -68,14 +80,33 @@ export const Watch = () => {
   //   * "left" class, if necessary
   //   * --video-width and -height
   if (topWidth > sideWidth) {
+    // Place the transcript below the video
     props.width = topWidth
     props.height = topWidth / aspect
     props.className = "top"
+    if ( width - topWidth < SIZE_FOR_CONTROLS) {
+      // The video is (almost) the full width of the window. Place
+      // the Controls vertically to the right of the transcript
+      controlsClass = "flexed vertical"
+      flexed = true
+    } else {
+      // Place the Controls down the right side 
+      controlsClass = "vertical"
+    }
 
   } else {
     props.width = sideWidth
     props.height = sideWidth / aspect
     props.className = "left"
+    if ( height - props.height < SIZE_FOR_CONTROLS) {
+      // The video is (almost) the full height of the window. Place
+      // the Controls horizontally under the transcript
+      controlsClass = "flexed horizontal"
+      flexed = true
+    } else {
+      // There's room for Controls under the video
+      controlsClass = "horizontal"
+    }
   }
 
 
@@ -83,29 +114,33 @@ export const Watch = () => {
   document.body.style.setProperty("--video-width", props.width)
 
 
-  useEffect(() => {
-    if (!film) {
-      // Return to the Home screen if the user navigated manually
-      // to the /watch screen
-      navigate("/")
-    }
-  }, [])
-
-
-  if (loading.length) {
-    return <Loading />
-  }
-
-
-  return (
-    <div
-      id="video"
-    >
-      <div className="wrapper">
-        <Player {...props} />
-        <Subtitles />
+  return (flexed)
+    // Attach the Controls to the Transcript
+    ? (
+      <div
+        id="video"
+      >
+        <div className="wrapper">
+          <Player {...props} />
+          <Subtitles />
+        </div>
+        <div className={controlsClass}>
+          <Transcript />
+          <Controls className="controls"/>
+        </div>
       </div>
-      <Transcript />
-    </div>
-  )
+    )
+    // Leave the Controls to in the available space
+    : (
+      <div
+        id="video"
+      >
+        <div className="wrapper">
+          <Player {...props} />
+          <Subtitles />
+        </div>
+        <Transcript />
+        <Controls className={`controls ${controlsClass}`} />
+      </div>
+    )
 }

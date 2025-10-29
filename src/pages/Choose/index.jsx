@@ -10,7 +10,6 @@
 import { useContext } from 'react'
 import { FilmContext } from '../../contexts'
 import { Card } from './Card'
-import { Selection } from './Selection'
 
 
 export const Choose = () => {
@@ -34,12 +33,10 @@ export const Choose = () => {
   //     {
   //       lang: 'en_US',
   //       file: 'LosPecesRojos_1955_EN.srt',
-  //       name: 'Red Fish',
+  //       name: ['Red Fish'],
   //       _id: ObjectId('672b044ba7c9b091dfa7a01b')
   //     }, ...
-  //   ],
-  //   __v: 0
-  //   $selected: <boolean>
+  //   ], ...
   // }]  
   
   const filmList = films.map( film => (
@@ -53,11 +50,10 @@ export const Choose = () => {
   )
 
   return (
-    <>
-      <ul id="catalog">
+    <div id="choose">
+      <ul className="catalog">
         {filmList}
       </ul>
-      <Selection />
-    </>
+    </div>
   )
 }

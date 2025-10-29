@@ -24,24 +24,27 @@ import { FilmContext } from '../../contexts'
 import { Language } from './Language'
 
 
-export const Selection = () => {
+export const Selection = ({
+  languages,
+  subtitles,
+  transcript
+}) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const {
-    film,        // may be {}
     setLanguage,
     preload
   } = useContext(FilmContext)
 
-  const { title, year, vo, languages } = film
+  // const { languages } = film
 
-  if (!title) {
-    return
-  }
+  // if (!title) {
+  //   return
+  // }
 
-  const blurb = languages.find(
-    ({ lang }) => lang === vo // TODO: use UI language|flag buttons
-  ).blurb
+  // const blurb = languages.find(
+  //   ({ lang }) => lang === vo // TODO: use UI language|flag buttons
+  // ).blurb
 
   const select = ({ target }) => {
     const { name, value } = target
@@ -50,7 +53,7 @@ export const Selection = () => {
 
   const sProps = {
     field: "subtitles",
-    value: film.subtitles,
+    value: subtitles,
     languages,
     // value: subtitles,
     select
@@ -58,7 +61,7 @@ export const Selection = () => {
 
   const tProps = {
     field: "transcript",
-    value: film.transcript,
+    value: transcript,
     languages,
     // value: transcript,
     select
@@ -72,23 +75,20 @@ export const Selection = () => {
   }
 
   return (
-    <div id="selection">
-      <h1>{title} <span>({year})</span></h1>
-      <p>{blurb}</p>
+    <div className="selection">
+      {/* <p>{blurb}</p> */}
 
       <div className="languages">
         <Language {...sProps}/>
         <Language {...tProps}/>
       </div>
 
-      <div className="watch">
-        <button
-          className="primary"
-          onClick={startWatching}
-        >
-          {t("watch")}
-        </button>
-      </div>
-    </div>
+      <button
+        className="watch primary"
+        onClick={startWatching}
+      >
+        {t("watch")}
+      </button>
+  </div>
   )
 }

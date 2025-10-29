@@ -8,20 +8,16 @@ import { FilmContext } from '../../contexts'
 
 
 export const Transcript = () => {
-  const { film, videoTime, jumpTo } = useContext(FilmContext)
-  const { transcript } = film // "co-DE" | ""
-  if (!transcript) { return }
+  const context = useContext(FilmContext)
+  const {
+    transTimings: subtitles,
+    videoTime,
+    jumpTo 
+  } = context
+  if (!subtitles || !subtitles.length ) { return }
 
 
   const currentRef = useRef()
-
-
-  // Find the entire transcript to show
-  const language = film.languages.find( language => (
-    language.lang === transcript
-  ))
-  const { subtitles } = language
-  if (!subtitles) { return }
 
 
   // Prepare the full transcript as <pre> elements

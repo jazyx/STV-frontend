@@ -11,7 +11,7 @@ import { Menu } from './';
 export const Frame = () => {
   return (
     <>
-      <Menu />
+      {/* <Menu /> */}
       <div id="outlet">
         <Outlet />
       </div>

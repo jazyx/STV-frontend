@@ -106,7 +106,7 @@ export const Language = ({
 
 
   return (
-    <label>
+    <label className="language">
       <span>{t(field)}</span>
       <select
         name={field}

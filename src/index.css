@@ -16,6 +16,12 @@
   --mid: #888;
   --dark: #222;
   --gap: 0.5em;
+  --space: 1.2em;
+  --flag: 32px;
+  --thumb: 320px;
+  --display: calc(
+    var(--thumb) + var(--flag) + 2 * var(--gap)
+  );
 
   --primary: #060;
   --primary-border: #393;
@@ -23,6 +29,7 @@
 
   --video-height: 100;
   --video-width: 100;
+  --controls-size: 64;
 
   color: var(--light);
   background-color: var(--dark);
@@ -103,48 +110,98 @@ button.primary:active:hover,
 
 /* CUSTOM / CUSTOM / CUSTOM / CUSTOM / CUSTOM / CUSTOM / CUSTOM */
 
+#choose {
 
-#catalog {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 0;
-  margin: 0;
+  & .catalog {
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+  
+    padding: 0;
+    margin: 0;
 
-  & > div {
-    border: 1px solid var(--light);
-    text-align: center;
-    padding: 0 1em;
-    opacity: 0.8;
-
-    &.selected {
-      opacity: 1;
-      border: 1px inset #fff;
-      background-color: #000;
-    }
-
-    h1, h3 {
-      margin: 0;
-    }
-
-    h1 {
-      font-size: 1.5em;
-      margin-top: 0.5em;
-    }
-  }
-}
-
-ul.menu {
-  padding: 0;
-  list-style-type: none;
-  display: flex;
-  justify-content: center;
-
-  li {
-    /* margin: 0 2px; */
-
-    img {
-      width: 48px;
+    & .card {
+      position: relative;
+      border: 1px solid var(--light);
+      width: 256px;
+      text-align: center;
+      padding: 0 1em;
       cursor: pointer;
+
+      &.selected {
+        border: 1px inset #fff;
+        background-color: #000;
+      }
+
+      & h1, 
+      & h3 {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 1.5em;
+        margin-top: 0.5em;
+      }
+
+      & .flags {
+        padding: 0;
+        margin: var(--gap) 0;
+        list-style-type: none;
+        display: flex;
+        justify-content: center;
+
+        li {
+          img {
+            width: 32px;
+            vertical-align: middle;
+          }
+        }
+      }
+
+      & .display {
+        margin-bottom: var(--space);
+        height: var(--display);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        &:has(.selection) {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          font-weight: 600;
+          cursor: default;
+
+          & p {
+            text-align: left;
+            overflow-y: auto;
+            margin: var(--gap) 0;
+          }
+
+          & label.language {
+            display: block;
+            margin: var(--gap);
+
+            span {
+              display: inline-block;
+              text-align: left;
+              width: 5.5em;
+            }
+
+            & select {
+              cursor: pointer;
+            }
+          }
+
+          & .watch {
+            width: 100%;
+            font-size: 1.2em;
+          }
+        }
+      }
     }
   }
 }
@@ -182,44 +239,44 @@ ul.menu {
     border-style: inset;
     background-color: #000;
   }
-}
 
-#selection {
-  max-width: 480px;
-  border: 1px inset #444;
-  background-color: #222;
-  padding: 6px;
+  .selection {
+    /* max-width: 480px; */
+    border: 1px inset #444;
+    background-color: #222;
+    padding: 6px;
 
-  h1 {
-    text-align: center;
-  }
-
-  span {
-    font-size: 0.75em;
-  }
-
-  p {
-    height: 5em;
-    overflow-y: auto;
-  }
-
-  div.languages {
-    display: flex;
-    justify-content: space-between;
+    h1 {
+      text-align: center;
+    }
 
     span {
-      padding-right: 0.25em;
+      font-size: 0.75em;
     }
-  }
 
-  div.watch {
-    display: flex;
-    justify-content: center;
-    margin-top: 1em;
+    p {
+      height: 5em;
+      overflow-y: auto;
+    }
 
-    button {
-      font-size: 1.25em;
-      padding: 0.4em 2em;
+    div.languages {
+      display: flex;
+      justify-content: space-between;
+
+      span {
+        padding-right: 0.25em;
+      }
+    }
+
+    div.watch {
+      display: flex;
+      justify-content: center;
+      margin-top: 1em;
+
+      button {
+        font-size: 1.25em;
+        padding: 0.4em 2em;
+      }
     }
   }
 }
@@ -311,7 +368,35 @@ ul.menu {
 }
 
 #video {
+  --tall: min(auto, calc(100vw - (var(--video-width) * 1px)));
   font-size: 2.1vmin;
+
+  /* 
+   We have to deal with four cases:width:
+   1. Letterbox - the video (almost) fills the full height, so:
+      * the transcript is to the right
+      * the controls are at its foot
+      * both are wrapped in div.flexed
+   2. Landscape — to make the video is big as possible, ...
+      * the transcript is at its narrowest to the right
+      * the video is slightly compressed into the remaining space
+      * there is enough space below the video for the controls
+      * there is no div.flexed
+   ## In both cases, the iframe will have a parent div.left
+    3. Squarish - the video is 
+
+    4. Portrait - 
+
+
+    ## In all cases, the iframe + subtitles combo will be in a
+       div.wrapper
+   */
+
+  .controls {
+    flex-basis: 64px;
+    flex-basis: 64px;
+    background-color: #f009;
+  }
 
   .wrapper { /* Wraps iframe#youtube-player and .subtitles */
     position: relative;
@@ -359,6 +444,32 @@ ul.menu {
     }
   }
 
+  .flexed {
+    display: flex;
+    height: calc(100vh - (var(--video-height) * 1px));
+
+    /* & .transcript {
+      height: calc(100% - (var(--controls-size) * 1px));
+    } */
+
+
+      & .transcript {
+        flex: 1
+      }
+
+    &.horizontal {
+      height: 100vh;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    background: green;
+    position: relative;
+
+    .controls {
+
+    }
+  }
+
   &:has(.left) {
     position: relative;
     top: 0;
@@ -375,9 +486,13 @@ ul.menu {
 
     .transcript {
       height: 100vh;
-      width: auto;
-      max-width: calc(100vw - (var(--video-width) * 1px));
+      /* background-color: #F006; */
+      /* width: auto;
+      max-width: calc(100vw - (var(--video-width) * 1px)); */
+      width: var(--tall);
       overflow-x: hidden;
     }
   }
+
+
 }

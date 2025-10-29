@@ -52,7 +52,8 @@ const origin = location.host.slice(0,4) === "stv."
   ? ""  // hosted by Express "http(s)://vo.domain/"
   : import.meta.env.VITE_ORIGIN // in development
 
-console.log("location.host:", location.host, ", origin:", origin)
+// console.log("location.host:", location.host, ", origin:", origin)
+
 
 
 export const FilmContext = createContext()
@@ -66,7 +67,8 @@ export const FilmProvider = ({ children }) => {
     loading,
     loaded,
     film,
-    timings
+    subTimings,
+    transTimings
   } = state
   const [ videoTime, setVideoTime ] = useState(0)
   const [ jumpToTime, setJumpToTime ] = useState()
@@ -215,7 +217,8 @@ export const FilmProvider = ({ children }) => {
         loading,
         film,
         videoTime,
-        timings,
+        subTimings,
+        transTimings,
 
         selectFilm,
         setLanguage,

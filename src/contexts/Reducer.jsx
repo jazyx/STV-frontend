@@ -21,7 +21,8 @@ const initialState = {
   loading: [],
   loaded: [],
   film: {},
-  timings: 0,
+  subTimings: [],
+  transTimings: []
 }
 
 
@@ -46,6 +47,9 @@ const reducer = (state, action) => {
     case "SET_TIMINGS":
       return setTimings(state)
 
+    case "SET_TWEAK":
+      return setTweak(state, payload)
+
     default:
       return {...state}
   }
@@ -54,10 +58,13 @@ const reducer = (state, action) => {
 
 function setFilms( state, films ) {
   // Set default language for subtitles and transcript to VO
+
+  films = films.filter( film => !film.in_progress )
   films.forEach( film => {
     const { vo } = film
     film.subtitles = vo
     film.transcript = vo
+    film.tweak = 0
 
     film.languages.sort(byVO)
 
@@ -78,7 +85,38 @@ function setFilms( state, films ) {
     }
   })
 
+  const output = { ...state, films }
+
+  return sortFilms(output) // by year by default
+}
+
+
+function sortFilms(state, order) {
+  const films = [...state.films]
+
+  switch (order) {
+    case "alphabet":
+      films.sort(alphabetically)
+      break
+    default:
+      films.sort(byYear)
+  }
+
   return { ...state, films }
+
+  function alphabetically(a, b) {
+    const aTitle = a.title.toLowerCase()
+    const bTitle = b.title.toLowerCase()
+    return (aTitle < bTitle)
+      ? -1
+      : (bTitle < aTitle)
+        ? 1
+        : 0
+  }
+
+  function byYear(a, b) {
+    return Number(b.year) - Number(a.year)
+  }
 }
 
 
@@ -161,14 +199,31 @@ function addSrt(state, { fileName, content }) {
 }
 
 
+// Set state.subTimings to the object associated with the subtitle
+// language.
 function setTimings(state) {
   const { film } = state
-  const { subtitles, languages } = film
-  const timings = languages.find( language => (
-      language.lang === subtitles
-    ))?.subtitles || []
+  // console.log("film", JSON.stringify(film, null, '  '));
   
-  return {...state, timings }
+  const { subtitles, transcript, languages } = film
+  const subTimings = languages.find( language => (
+      language.lang === subtitles
+    ))?.subtitles
+  || []
+  const transTimings = languages.find( language => (
+      language.lang === transcript
+    ))?.subtitles
+  || []
+  
+  return {...state, subTimings, transTimings }
+}
+
+
+function setTweak(state, tweak ) {
+  const { film } = state
+  film.tweak = tweak
+  
+  return {...state}
 }
 
 

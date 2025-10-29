@@ -13,6 +13,7 @@
 
 
 import React from 'react'
+import { Selection } from './Selection'
 
 
 export const Card = (props) => {  
@@ -50,13 +51,15 @@ export const Card = (props) => {
     thumbnail,
     year,
     vo,
-    // width,
-    // height,
-    // aspect,
     languages,
     $selected,
-    selectFilm
+    selectFilm,
+    subtitles,
+    transcript
   } = props
+
+
+  const src = `${origin}${thumbnail}`
 
 
   const flags = languages.map(({ lang }) => {
@@ -74,7 +77,18 @@ export const Card = (props) => {
   })
 
 
-  const className = $selected ? "selected" : null  
+  const [ className, style ] = ($selected)
+    ? [ "card selected", { 
+        backgroundImage:
+          `linear-gradient(#000c), url("${src}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center"
+      }]
+    : [ "card", {} ]
+  const blurb = languages.find( language => (
+    language.lang === ( subtitles || vo )
+  ))?.blurb || ""
+  const options = { languages, subtitles, transcript }
 
 
   const select = () => {
@@ -82,18 +96,25 @@ export const Card = (props) => {
   }
 
 
-  const src = `${origin}${thumbnail}`
-
+  const display = ($selected)
+    ? <div className="display">
+        <p>{blurb}</p>
+        <Selection {...options} />
+      </div>
+    : <div className="display">
+        <ul className="flags">{flags}</ul>
+        <img src={src} alt={title}/>
+      </div>
   
   return (
     <div
       className={className}
       onClick={select}
+      style={style}
     >
       <h1>{title}</h1>
       <h3>{year}</h3>
-      <img src={src} alt={title}/>
-      <ul className="menu">{flags}</ul>
+      {display}
     </div>
   )
 }
