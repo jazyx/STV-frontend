@@ -324,13 +324,15 @@ ul.menu {
       display: flex;
       justify-content: center;
       pointer-events: none;
+      font-size: calc(var(--video-width) * 0.0225px);
 
       pre {
-        font-size: 1.5em;
         color: #fff;
-        background-color: #0005;
+        background-color: #0006;
         padding: 0 0.5em;
         width: fit-content;
+        max-width: var(--video-width);
+        white-space: pre-wrap;
         text-align: center;
         margin: 0;
         pointer-events: all;
@@ -340,7 +342,8 @@ ul.menu {
 
   .transcript {
     height: calc(100vh - (var(--video-height) * 1px));
-    width: calc(var(--video-width) * 0.5px);
+    /* width: calc(var(--video-width) * 0.5px); */
+    width: var(--video-width);
     background-color: #000;
     overflow: auto;
     box-sizing: border-box;
@@ -348,6 +351,7 @@ ul.menu {
     pre {
       padding: 0.25em 0.5em;
       margin: 0;
+      white-space: pre-wrap;
 
       &.current {
         background-color: #ff03;
@@ -372,6 +376,7 @@ ul.menu {
     .transcript {
       height: 100vh;
       width: auto;
+      max-width: calc(100vw - (var(--video-width) * 1px));
       overflow-x: hidden;
     }
   }

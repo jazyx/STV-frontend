@@ -48,7 +48,7 @@ import {
   useReducer
 } from 'react'
 import { reducer, initialState } from './Reducer.jsx'
-const origin = location.host.slice(0,3) === "vo."
+const origin = location.host.slice(0,4) === "stv."
   ? ""  // hosted by Express "http(s)://vo.domain/"
   : import.meta.env.VITE_ORIGIN // in development
 

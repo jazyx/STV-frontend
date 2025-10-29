@@ -12,7 +12,8 @@ import { Subtitles } from './Subtitles'
 import { Transcript } from './Transcript'
 
 
-const SPACE_FOR_TRANSCRIPT = 200
+const HEIGHT_FOR_TRANSCRIPT = 240
+const WIDTH_FOR_TRANSCRIPT  = 480
 
 
 export const Watch = () => {
@@ -40,30 +41,41 @@ export const Watch = () => {
 
   // Set film.width and .height to ensure the video fills the
   // width of the window. Player needs width, height and videoId.
-  if (aspect < ratio) {
-    // The film is relatively narrower than the window. Place the
-    // transcript to the side?
-    const fullWidth = height * aspect
-    if ((width / fullWidth) > 1.333) {
-      props.width = fullWidth
-      props.height = height
-      props.className = "left"
+  // 1. Fix minimum width of transcript on right to 480px
+  //   * Calculate remaining width
+  //   * Divide by aspect to get video height
+  //   * Limit height to window height
+  //   * Multiply by aspect to get max width
 
-    } else if (false) {
-      // TODO: Reduce width of video so that transcript will fit
-      // to the right... until the video would be no bigger than
-      // if the transcript were placed below.
+  const sideWidth = (() => {
+    const availableWidth = width - WIDTH_FOR_TRANSCRIPT
+    const videoHeight = Math.min(height, availableWidth / aspect)
+    return videoHeight * aspect
+  })()
 
-    } else {
-      // It must be made smaller so that it doesn't overflow.
-      const playerHeight = height - SPACE_FOR_TRANSCRIPT
-      props.height = playerHeight
-      props.width = playerHeight * aspect
-    }
+  // 2. Fix minimum height at bottom to 240px
+  //   * Calculate remaining height
+  //   * Multiply by aspect to get video width
+  //   * Limit to window width to get max width
+
+  const topWidth = (() => {
+    const availableHeight = height - HEIGHT_FOR_TRANSCRIPT
+    return Math.min(width, availableHeight * aspect)
+  })()
+
+  // 3. Choose between 1 and 2
+  // 4. Set:
+  //   * "left" class, if necessary
+  //   * --video-width and -height
+  if (topWidth > sideWidth) {
+    props.width = topWidth
+    props.height = topWidth / aspect
+    props.className = "top"
 
   } else {
-    props.height = width / aspect
-    props.width = width
+    props.width = sideWidth
+    props.height = sideWidth / aspect
+    props.className = "left"
   }
 
 
@@ -74,7 +86,7 @@ export const Watch = () => {
   useEffect(() => {
     if (!film) {
       // Return to the Home screen if the user navigated manually
-      // to the #/watch screen
+      // to the /watch screen
       navigate("/")
     }
   }, [])

@@ -20,6 +20,11 @@
     "flag": "flags/ru.png",
     "emoji": "🇷🇺"
   },
+  "pl": {
+    "name": "Polski",
+    "flag": "flags/pl.png",
+    "emoji": "🇵🇱"
+  },
   "kk": {
     "name": "Қазақ",
     "flag": "flags/kk.png",

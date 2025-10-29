@@ -59,13 +59,13 @@ export const Transcript = () => {
     if (current) {
       const parent = current.closest(".transcript")
 
-      const {y:up, bottom:down} = parent.getBoundingClientRect()
+      const {y: up, bottom: down} = parent.getBoundingClientRect()
       const { top, bottom } = current.getBoundingClientRect()
 
-      if (top < up) {
+      if (top < up || bottom > down) {
         current.scrollIntoView(true);
-      } else if (bottom > down) {
-        current.scrollIntoView(false);
+      // } else if (bottom > down) {
+      //   current.scrollIntoView(false);
       }
     }
   }
