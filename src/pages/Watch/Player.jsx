@@ -38,6 +38,7 @@ export const Player = (props) => {
     playerVars: {
       // https://developers.google.com/youtube/player_parameters
       autoplay: 0,
+      cc_load_policy: 0 // try to switch off built-in subtitles
     }
   }
 
@@ -100,6 +101,9 @@ export const Player = (props) => {
 
   const seek = () => {
     if (jumpToTime) {
+      // Attempt to push the address bar off the mobile screen
+      window.scrollTo(0, 1)
+
       if (playerRef.current) {
         playerRef.current.seekTo(jumpToTime)
       }

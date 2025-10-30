@@ -9,6 +9,7 @@ import { Loading } from './Loading'
 import { Player } from './Player'
 import { Subtitles } from './Subtitles'
 import { Transcript } from './Transcript'
+import { FullScreen } from './FullScreen'
 import { Controls } from './Controls'
 
 
@@ -111,6 +112,8 @@ export const Watch = () => {
   document.body.style.setProperty("--video-height", props.height)
   document.body.style.setProperty("--video-width", props.width)
 
+  document.body.style.setProperty("--full-size", `min(64px, ${props.height * 0.125}px)`);
+
 
   return (flexed)
     // Attach the Controls to the Transcript
@@ -126,6 +129,7 @@ export const Watch = () => {
           <Transcript />
           <Controls className="controls"/>
         </div>
+        <FullScreen />
       </div>
     )
     // Leave the Controls to in the available space
@@ -139,6 +143,7 @@ export const Watch = () => {
         </div>
         <Transcript />
         <Controls className={`controls ${controlsClass}`} />
+        <FullScreen />
       </div>
     )
 }
