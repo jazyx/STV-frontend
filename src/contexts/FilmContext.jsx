@@ -52,9 +52,6 @@ const origin = location.host.slice(0,4) === "stv."
   ? ""  // hosted by Express "http(s)://vo.domain/"
   : import.meta.env.VITE_ORIGIN // in development
 
-// console.log("location.host:", location.host, ", origin:", origin)
-
-
 
 export const FilmContext = createContext()
 

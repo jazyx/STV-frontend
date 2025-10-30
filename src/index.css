@@ -18,21 +18,24 @@
   --gap: 0.5em;
   --space: 1.2em;
   --flag: 32px;
-  --thumb: 320px;
+  --thumb: 320px; /* HARD-CODED height of all thumbnail images */
   --display: calc(
     var(--thumb) + var(--flag) + 2 * var(--gap)
   );
+  --card-width: 256px;
 
   --primary: #060;
   --primary-border: #393;
   --primary-active: #030;
 
-  --video-height: 100;
-  --video-width: 100;
   --controls-size: 64;
 
   color: var(--light);
   background-color: var(--dark);
+
+  /* Properties that will be set by JavaScript */
+  --video-height: 100;
+  --video-width: 100;
 }
 
 body {
@@ -119,7 +122,7 @@ button.primary:active:hover,
     flex-wrap: wrap;
     justify-content: center;
     align-items: flex-start;
-  
+
     padding: 0;
     margin: 0;
 
@@ -136,7 +139,7 @@ button.primary:active:hover,
         background-color: #000;
       }
 
-      & h1, 
+      & h1,
       & h3 {
         margin: 0;
       }
@@ -155,7 +158,7 @@ button.primary:active:hover,
 
         li {
           img {
-            width: 32px;
+            width: var(--flag);
             vertical-align: middle;
           }
         }
@@ -371,7 +374,7 @@ button.primary:active:hover,
   --tall: min(auto, calc(100vw - (var(--video-width) * 1px)));
   font-size: 2.1vmin;
 
-  /* 
+  /*
    We have to deal with four cases:width:
    1. Letterbox - the video (almost) fills the full height, so:
       * the transcript is to the right
@@ -383,9 +386,9 @@ button.primary:active:hover,
       * there is enough space below the video for the controls
       * there is no div.flexed
    ## In both cases, the iframe will have a parent div.left
-    3. Squarish - the video is 
+    3. Squarish - the video is
 
-    4. Portrait - 
+    4. Portrait -
 
 
     ## In all cases, the iframe + subtitles combo will be in a

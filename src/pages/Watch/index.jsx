@@ -4,7 +4,6 @@
 
 
 import { useContext } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { WindowContext, FilmContext } from '../../contexts'
 import { Loading } from './Loading'
 import { Player } from './Player'
@@ -13,13 +12,12 @@ import { Transcript } from './Transcript'
 import { Controls } from './Controls'
 
 
-const HEIGHT_FOR_TRANSCRIPT = 240
-const WIDTH_FOR_TRANSCRIPT  = 480
+const HEIGHT_FOR_TRANSCRIPT = 0.2
+const WIDTH_FOR_TRANSCRIPT  = 0.3
 const SIZE_FOR_CONTROLS     = 64
 
 
 export const Watch = () => {
-  const navigate = useNavigate()
   const { width, height } = useContext(WindowContext)
   const {
     loading,
@@ -37,7 +35,7 @@ export const Watch = () => {
 
 
   const { aspect } = film
-  let flexed = false 
+  let flexed = false
   let controlsClass
 
 
@@ -58,7 +56,7 @@ export const Watch = () => {
   //   * Divide by aspect to get video height
   //   * Limit height to window height
   //   * Multiply by aspect to get max width
-  const availableWidth = width - adjust * WIDTH_FOR_TRANSCRIPT
+  const availableWidth = width * (1 - adjust * WIDTH_FOR_TRANSCRIPT)
 
   const sideWidth = (() => {
     const videoHeight = Math.min(height, availableWidth / aspect)
@@ -69,7 +67,7 @@ export const Watch = () => {
   //   * Calculate remaining height
   //   * Multiply by aspect to get video width
   //   * Limit to window width to get max width
-  const availableHeight = height - adjust * HEIGHT_FOR_TRANSCRIPT
+  const availableHeight = height * (1 - adjust * HEIGHT_FOR_TRANSCRIPT)
 
   const topWidth = (() => {
     return Math.min(width, availableHeight * aspect)
@@ -90,7 +88,7 @@ export const Watch = () => {
       controlsClass = "flexed vertical"
       flexed = true
     } else {
-      // Place the Controls down the right side 
+      // Place the Controls down the right side
       controlsClass = "vertical"
     }
 

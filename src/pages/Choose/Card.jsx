@@ -1,12 +1,12 @@
 /**
  * src/components/Catalog/Card.jsx
- * 
+ *
  * Creates a card with
  *   + VO title
  *   + Year of release
  *   + Thumbnail
  *   + Flags of available subtitles/transcripts
- * 
+ *
  * Clicking anywhere on the card will request the Selection
  * component to display more details, and a Watch button.
  */
@@ -16,7 +16,7 @@ import React from 'react'
 import { Selection } from './Selection'
 
 
-export const Card = (props) => {  
+export const Card = (props) => {
   // {
   //   origin:     "",
   //   $selected:  <true if videoId is for selected film>,
@@ -78,17 +78,17 @@ export const Card = (props) => {
 
 
   const [ className, style ] = ($selected)
-    ? [ "card selected", { 
+    ? [ "card selected", {
         backgroundImage:
           `linear-gradient(#000c), url("${src}")`,
         backgroundSize: "cover",
         backgroundPosition: "center"
       }]
     : [ "card", {} ]
+
   const blurb = languages.find( language => (
     language.lang === ( subtitles || vo )
   ))?.blurb || ""
-  const options = { languages, subtitles, transcript }
 
 
   const select = () => {
@@ -96,6 +96,7 @@ export const Card = (props) => {
   }
 
 
+  const options = { languages, subtitles, transcript }
   const display = ($selected)
     ? <div className="display">
         <p>{blurb}</p>
@@ -105,7 +106,8 @@ export const Card = (props) => {
         <ul className="flags">{flags}</ul>
         <img src={src} alt={title}/>
       </div>
-  
+
+
   return (
     <div
       className={className}
