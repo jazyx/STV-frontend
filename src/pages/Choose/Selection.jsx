@@ -71,7 +71,7 @@ export const Selection = ({
     // Start preloading SRT files and the YouTube player
     preload()
     // Show the Watch screen
-    navigate("/watch")
+    navigate("/loading")
   }
 
   return (

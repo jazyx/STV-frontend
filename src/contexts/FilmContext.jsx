@@ -65,10 +65,14 @@ export const FilmProvider = ({ children }) => {
     loaded,
     film,
     subTimings,
-    transTimings
+    transTimings,
+    prePadding
   } = state
   const [ videoTime, setVideoTime ] = useState(0)
   const [ jumpToTime, setJumpToTime ] = useState()
+
+  console.log("prePadding:", prePadding)
+
 
 
   // Callback from getRandomSample()
@@ -188,6 +192,14 @@ export const FilmProvider = ({ children }) => {
   }
 
 
+  const setYouTubeProps = (payload) => {
+    dispatch ({
+      type: "SET_YOUTUBE_PROPS",
+      payload
+    })
+  }
+
+
   const setCurrentTime = (seconds) => {
     const milliseconds = parseInt(seconds * 1000, 10)
     setVideoTime(milliseconds)
@@ -216,6 +228,8 @@ export const FilmProvider = ({ children }) => {
         videoTime,
         subTimings,
         transTimings,
+        prePadding,
+        jumpToTime,
 
         selectFilm,
         setLanguage,
@@ -223,7 +237,7 @@ export const FilmProvider = ({ children }) => {
         preload,
         setCurrentTime,
         jumpTo,
-        jumpToTime
+        setYouTubeProps
       }}
     >
       {children}

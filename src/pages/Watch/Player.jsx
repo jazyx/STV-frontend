@@ -3,20 +3,42 @@
  */
 
 
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useContext } from 'react'
 import YouTube from 'react-youtube'
+import { FilmContext } from '../../contexts'
 
 
-export const Player = (props) => {
+export const Player = () => {
   const {
-    width = "560",
-    height = "315",
-    videoId = "BH5Y9A2MHQA",
+  //   width = "560",
+  //   height = "315",
+  //   videoId = "BH5Y9A2MHQA",
+    youTube,
     setCurrentTime,
     jumpTo,
     jumpToTime,
     className = null
-  } = props
+  } = useContext(FilmContext)
+  // const {
+  //   youTube,
+  //   setCurrentTime,
+  //   jumpTo,
+  //   jumpToTime,
+  // } = useContext(FilmContext)
+
+  // const youTube = {
+  //   className: className, // for iframe's div parent
+  //   videoId: videoId,
+  //   opts: {
+  //     height,
+  //     width,
+  //     className,
+  //     playerVars: {
+  //       autoplay: 0,
+  //       cc_load_policy: 0 // switch off built-in subtitles
+  //     }
+  //   }
+  // }
 
 
   const playerRef = useRef()
@@ -29,17 +51,6 @@ export const Player = (props) => {
     }
   } else {
     window.YTConfig.host = 'https://www.youtube.com'
-  }
-
-
-  const options = {
-    height,
-    width,
-    playerVars: {
-      // https://developers.google.com/youtube/player_parameters
-      autoplay: 0,
-      cc_load_policy: 0 // try to switch off built-in subtitles
-    }
   }
 
 
@@ -118,10 +129,8 @@ export const Player = (props) => {
 
   return (
     <YouTube
+      {...youTube}
       id="youtube-player"   // for iframe
-      className={className} // for iframe's div parent
-      videoId={videoId}
-      opts={options}
       onReady={onReady}
       onStateChange={onStateChange}
     />

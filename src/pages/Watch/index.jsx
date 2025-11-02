@@ -3,14 +3,22 @@
  */
 
 
-import { useContext } from 'react'
+import { useContext, useEffect } from 'react'
 import { WindowContext, FilmContext } from '../../contexts'
-import { Loading } from './Loading'
 import { Player } from './Player'
 import { Subtitles } from './Subtitles'
 import { Transcript } from './Transcript'
 import { FullScreen } from './FullScreen'
 import { Controls } from './Controls'
+import { getTextLength } from '../../utilities/textLength'
+
+import {
+  Letterbox,
+  Wide,
+  Landscape,
+  Squarish,
+  Portrait 
+} from './Layouts'
 
 
 const HEIGHT_FOR_TRANSCRIPT = 0.2
@@ -21,30 +29,24 @@ const SIZE_FOR_CONTROLS     = 64
 export const Watch = () => {
   const { width, height } = useContext(WindowContext)
   const {
-    loading,
     film,
     videoId,
-    setCurrentTime,
+    setYouTubeProps,
     transTimings,
-    jumpTo,
-    jumpToTime
+    prePadding
   } = useContext(FilmContext)
 
-  if (loading.length) {
-    return <Loading />
-  }
 
-
-  const { aspect } = film
+  const { aspect, longestLine } = film
   let flexed = false
   let controlsClass
 
 
-  const props = {
-    setCurrentTime,
-    jumpTo,
-    jumpToTime,
-    videoId
+  const opts = {
+    playerVars: {
+      autoplay: 0,
+      cc_load_policy: 0 // switch off built-in subtitles
+    }
   }
 
   // Maximize video size if transcript is not to be shown
@@ -52,12 +54,21 @@ export const Watch = () => {
 
   // Set film.width and .height to ensure the video fills the
   // width of the window. Player needs width, height and videoId.
-  // 1. Fix minimum width of transcript on right to 480px
+  // 1. Fix minimum width of transcript on right to fit (max 480px)
   //   * Calculate remaining width
   //   * Divide by aspect to get video height
   //   * Limit height to window height
   //   * Multiply by aspect to get max width
-  const availableWidth = width * (1 - adjust * WIDTH_FOR_TRANSCRIPT)
+  const preWidth = (Math.min(
+    WIDTH_FOR_TRANSCRIPT * width,
+    getTextLength(longestLine)
+  ) + prePadding) * adjust
+
+  console.log("WIDTH_FOR_TRANSCRIPT * width:", WIDTH_FOR_TRANSCRIPT * width)
+  console.log("longestLine:", longestLine, getTextLength(longestLine))
+  console.log("preWidth * adjust:", preWidth * adjust)
+
+  const availableWidth = width - preWidth * adjust
 
   const sideWidth = (() => {
     const videoHeight = Math.min(height, availableWidth / aspect)
@@ -80,9 +91,9 @@ export const Watch = () => {
   //   * --video-width and -height
   if (topWidth > sideWidth) {
     // Place the transcript below the video
-    props.width = topWidth
-    props.height = topWidth / aspect
-    props.className = "top"
+    opts.width = topWidth
+    opts.height = topWidth / aspect
+    opts.className = "top"
     if ( width - topWidth < SIZE_FOR_CONTROLS) {
       // The video is (almost) the full width of the window. Place
       // the Controls vertically to the right of the transcript
@@ -94,10 +105,10 @@ export const Watch = () => {
     }
 
   } else {
-    props.width = sideWidth
-    props.height = sideWidth / aspect
-    props.className = "left"
-    if ( height - props.height < SIZE_FOR_CONTROLS) {
+    opts.width = sideWidth
+    opts.height = sideWidth / aspect
+    opts.className = "left"
+    if ( height - opts.height < SIZE_FOR_CONTROLS) {
       // The video is (almost) the full height of the window. Place
       // the Controls horizontally under the transcript
       controlsClass = "flexed horizontal"
@@ -109,10 +120,20 @@ export const Watch = () => {
   }
 
 
-  document.body.style.setProperty("--video-height", props.height)
-  document.body.style.setProperty("--video-width", props.width)
+  document.body.style.setProperty("--video-height", opts.height)
+  document.body.style.setProperty("--video-width", opts.width)
+  document.body.style.setProperty("--pre-width", preWidth + "px")
 
-  document.body.style.setProperty("--full-size", `min(64px, ${props.height * 0.125}px)`);
+  document.body.style.setProperty("--full-size", `min(64px, ${opts.height * 0.125}px)`);
+
+
+
+  useEffect(() => {
+    setYouTubeProps({
+      videoId,
+      opts
+    })
+  }, [videoId])
 
 
   return (flexed)
@@ -122,7 +143,7 @@ export const Watch = () => {
         id="video"
       >
         <div className="wrapper">
-          <Player {...props} />
+          <Player {...opts} />
           <Subtitles />
         </div>
         <div className={controlsClass}>
@@ -132,13 +153,13 @@ export const Watch = () => {
         <FullScreen />
       </div>
     )
-    // Leave the Controls to in the available space
+    // Leave the Controls in the available space
     : (
       <div
         id="video"
       >
         <div className="wrapper">
-          <Player {...props} />
+          <Player {...opts} />
           <Subtitles />
         </div>
         <Transcript />

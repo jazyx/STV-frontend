@@ -1,6 +1,6 @@
 /**
  * Reducer.jsx
- * 
+ *
  * Use useReducer when:
  * + The next state depends on the previous state
  * + The state is complex
@@ -13,7 +13,9 @@
 
 
 import DOMPurify from 'dompurify'
+import { getLongestLine } from '../utilities/textLength'
 const TIME_REGEX = /(?<block>\d+\s*\n(?<startH>\d{2}):(?<startM>\d{2}):(?<startS>\d{2}),(?<startMS>\d+) --> (?<endH>\d{2}):(?<endM>\d{2}):(?<endS>\d{2}),(?<endMS>\d+)\s*(?<text>[\S\s]+?)(?:\n\n))/g
+
 
 const initialState = {
   films: [],
@@ -21,8 +23,10 @@ const initialState = {
   loading: [],
   loaded: [],
   film: {},
+  youtube: {},
   subTimings: [],
-  transTimings: []
+  transTimings: [],
+  prePadding: 0
 }
 
 
@@ -43,9 +47,12 @@ const reducer = (state, action) => {
 
     case "ADD_SRT":
       return addSrt(state, payload)
-    
+
     case "SET_TIMINGS":
       return setTimings(state)
+
+    case "SET_YOUTUBE_PROPS":
+      return setYouTubeProps(state, payload)
 
     case "SET_TWEAK":
       return setTweak(state, payload)
@@ -57,6 +64,9 @@ const reducer = (state, action) => {
 
 
 function setFilms( state, films ) {
+  // CSS styles are loaded; set value for transcript pre padding
+  const prePadding = getComputedStyle(document.body)
+                     .getPropertyValue("--pre-pad") * 2
   // Set default language for subtitles and transcript to VO
 
   films = films.filter( film => !film.in_progress )
@@ -85,7 +95,7 @@ function setFilms( state, films ) {
     }
   })
 
-  const output = { ...state, films }
+  const output = { ...state, films, prePadding }
 
   return sortFilms(output) // by year by default
 }
@@ -148,7 +158,7 @@ function filesNowLoading(state, filesToLoad) {
       loading.push(file)
     }
   })
-  
+
   return { ...state, loading }
 }
 
@@ -181,9 +191,11 @@ function addSrt(state, { fileName, content }) {
 
     if (!language) { return film } // uncloned
 
-    // language.subtitles = convertToSubtitles(content.substring(0,223))
     const { offset } = language
-    language.subtitles = convertToSubtitles(content, offset)
+    const subtitles = convertToSubtitles(content, offset)
+    language.subtitles = subtitles
+    film.longestLine = getLongestLine(subtitles)
+    console.log("film.longestLine:", film.longestLine)
 
     return structuredClone(film)
   })
@@ -203,26 +215,32 @@ function addSrt(state, { fileName, content }) {
 // language.
 function setTimings(state) {
   const { film } = state
-  // console.log("film", JSON.stringify(film, null, '  '));
-  
   const { subtitles, transcript, languages } = film
   const subTimings = languages.find( language => (
       language.lang === subtitles
     ))?.subtitles
   || []
-  const transTimings = languages.find( language => (
-      language.lang === transcript
-    ))?.subtitles
-  || []
-  
-  return {...state, subTimings, transTimings }
+
+  const transcriptData = languages.find( language => (
+    language.lang === transcript
+  )) || {}
+  const transTimings = transcriptData.subtitles || []
+  const longestLine = transcriptData.longestLine
+    || (transcriptData.longestLine = getLongestLine(transTimings))
+
+  return {...state, subTimings, transTimings, longestLine }
+}
+
+
+const setYouTubeProps = (state, youtube) => {
+  return { ...state, youtube}
 }
 
 
 function setTweak(state, tweak ) {
   const { film } = state
   film.tweak = tweak
-  
+
   return {...state}
 }
 
@@ -232,15 +250,15 @@ function setTweak(state, tweak ) {
 
 function convertToSubtitles(text, offset=0) {
   /*
-  1080 
-  01:43:18,247 --> 01:43:21,512 
-  I don't know that I want to hear 
-  from any more experts. 
+  1080
+  01:43:18,247 --> 01:43:21,512
+  I don't know that I want to hear
+  from any more experts.
 
-  1081 
-  01:43:22,551 --> 01:43:25,213 
-  - That doesn't work! 
-  - We've been trying those things for years! 
+  1081
+  01:43:22,551 --> 01:43:25,213
+  - That doesn't work!
+  - We've been trying those things for years!
   */
 
   // Remove any carriage return characters, ensuring that newline

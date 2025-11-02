@@ -15,6 +15,7 @@ import {
   Admin,
   Choose,
   Settings,
+  Loading,
   Watch
 } from './pages/'
 
@@ -36,6 +37,7 @@ export const App = (props) => {
             <Route index element={<Choose />} />
             <Route path="admin" element={<Admin />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="loading" element={<Loading />} />
             <Route path="watch" element={<Watch />} />
 
             {/* Redirect to / instead of 404 */}

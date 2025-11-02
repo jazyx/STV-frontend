@@ -1,5 +1,7 @@
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --font-size: 2.1vmin;
+  --font: var(--font-size) var(--font-family);
   line-height: 1.5;
   font-weight: 400;
 
@@ -23,6 +25,7 @@
     var(--thumb) + var(--flag) + 2 * var(--gap)
   );
   --card-width: 256px;
+  --tall: min(auto, calc(100vw - (var(--video-width) * 1px)));
 
   --primary: #060;
   --primary-border: #393;
@@ -36,6 +39,10 @@
   /* Properties that will be set by JavaScript */
   --video-height: 100;
   --video-width: 100;
+  --sub-size: 0.0225px;
+  --pre-pad: 10;
+  --pre-padpx: calc(var(--pre-pad) * 1px);
+  --pre-width: 100px;
   --full-size: min(32px, calc(var(--video-height) * 0.1px));
 }
 
@@ -256,6 +263,7 @@ button.primary:active:hover,
 
     span {
       font-size: 0.75em;
+      font-family: inherit;
     }
 
     p {
@@ -372,25 +380,43 @@ button.primary:active:hover,
 }
 
 #video {
-  --tall: min(auto, calc(100vw - (var(--video-width) * 1px)));
-  font-size: 2.1vmin;
+  font-size: var(--font-size);
+
+  pre {
+    /* box-sizing: border-box; */
+    font-family: var(--font-family);
+  }
 
   /*
-   We have to deal with four cases:width:
-   1. Letterbox - the video (almost) fills the full height, so:
+   We have to deal with five cases:
+   0. Letterbox - the video and transcript leave enough space
+      around them to place full-height controls vertically on the
+      right
+      * video, transcript and controls are all in a flex
+        container with default row direction
+   1. Wide - the video (almost) fills the full height, so:
       * the transcript is to the right
       * the controls are at its foot
-      * both are wrapped in div.flexed
+      * both are wrapped in div.flexed with flex-direction column
    2. Landscape — to make the video is big as possible, ...
       * the transcript is at its narrowest to the right
       * the video is slightly compressed into the remaining space
       * there is enough space below the video for the controls
       * there is no div.flexed
    ## In both cases, the iframe will have a parent div.left
-    3. Squarish - the video is
-
-    4. Portrait -
-
+   3. Squarish - the video can be slightly bigger if a short
+      transcript is placed below it, and with a gap on either side
+      * the transcript is placed below the video (not much space)
+      * the controls are in the gap to the right of the video +
+        transcript
+      * video and transcript are in one div, controls in another
+      * video+transcript div and controls div have flex parent
+    4. Portrait - the video fills the full width of the window
+      * the transcript expands to fill all the space below the
+        video
+      * there is some space to the right of the transcript for
+        a vertical controls column
+      * both are wrapped in div.flexed (with flex-direction row)
 
     ## In all cases, the iframe + subtitles combo will be in a
        div.wrapper
@@ -404,6 +430,7 @@ button.primary:active:hover,
 
   .wrapper { /* Wraps iframe#youtube-player and .subtitles */
     position: relative;
+    flex-shrink: 1;
 
     .subtitles {
       position: absolute;
@@ -413,7 +440,7 @@ button.primary:active:hover,
       display: flex;
       justify-content: center;
       pointer-events: none;
-      font-size: calc(var(--video-width) * 0.0225px);
+      font-size: calc(var(--video-width) * var(--sub-size));
 
       pre {
         color: #fff;
@@ -435,12 +462,13 @@ button.primary:active:hover,
     width: var(--video-width);
     background-color: #000;
     overflow: auto;
-    box-sizing: border-box;
+    /* box-sizing: border-box; */
 
     pre {
-      padding: 0.25em 0.5em;
+      padding: 0.25em var(--pre-padpx);
       margin: 0;
       white-space: pre-wrap;
+      width: 100%;
 
       &.current {
         background-color: #ff03;
@@ -481,7 +509,7 @@ button.primary:active:hover,
     height: 100vh;
     display: flex;
     justify-content: space-around;
-    font-size: 2.3vmin;
+    /* font-size: 2.3vmin; */
     overflow: hidden;
 
     .subtitles {
@@ -490,11 +518,16 @@ button.primary:active:hover,
 
     .transcript {
       height: 100vh;
+      flex-shrink: 0;
       /* background-color: #F006; */
       /* width: auto;
       max-width: calc(100vw - (var(--video-width) * 1px)); */
-      width: var(--tall);
+      width: var(--pre-width);
       overflow-x: hidden;
+
+      /* pre {
+        width: var(--pre-width);
+      } */
     }
   }
 }
@@ -518,6 +551,7 @@ ul#tabs button.full-screen {
 }
 
 
+/* FULL SCREEN // FULL SCREEN // FULL SCREEN // FULL SCREEN */
 
 .full-screen {
   position: fixed;
