@@ -29,24 +29,32 @@ let font
  *                 appropriate font in pixels (as a decimal number)
  */
 export
-function getTextLength(text, customFont) {
+function getTextLength(text, customFont, doSet) {
   if (!context) {
     context = document.createElement("canvas").getContext("2d")
   }
 
-  if (!font || customFont) {
+  if (customFont) {
     if (typeof customFont === "string") {
       // Assume that customFont has the correct structure:
       // [ [ <'font-style'> || <font-variant-css2> || <'font-weight'> || <font-width-css3> ]? <'font-size'> [ / <'line-height'> ]? <'font-family'># ] | <system-family-name>
 
+      if (doSet) {
+        font = customFont
+      }
+
     } else {
       customFont = undefined
     }
-
-    const font = customFont
-     || getComputedStyle(document.body).getPropertyValue("--font")
-    context.font = font
   }
+
+  if (!font && !customFont) {
+    font = getComputedStyle(document.body)
+           .getPropertyValue("--font")
+  }
+  const fontToUse =  customFont || font
+
+  context.font = fontToUse
 
   const metrics = context.measureText(text);
   return metrics.actualBoundingBoxRight + metrics.actualBoundingBoxLeft;
@@ -89,4 +97,79 @@ function getLongestLine(lineArray) {
   })
 
   return longest
+}
+
+
+/**
+ * @param {*} text    // should be a string
+ * @param {*} width   // target width for the text in pixels
+ * 
+ * The font property has a structure like "italic 16px sans-serif"
+ * This is can be constructed from `${styling} ${size}px ${family}`
+ * @param {*} styling // font-style -variant -weight -width
+ *          font-size // TBD
+ * @param {*} family  // (font name)* fontt-family
+ * 
+ * Calculates a font-size which will make the text (almost) fit
+ * into width. It may be up to 1% smaller than the perfect size.
+ * 
+ * @returns a pixel font-size: <number> (without "px")
+ */
+export
+const getFontSizeToFit = ({ text, width=99, styling, family}) => {
+  if (typeof text !== "string") {
+    return "16px" // default value
+  }
+
+  width = parseFloat(width) // remove "px" if present
+  if (isNaN(width)) {
+    return "16px"
+  }
+
+  if (!family || typeof family !== "string") {
+    family = getComputedStyle(document.body)
+             .getPropertyValue("--font-family")
+  } else {
+    // Assume that fontFamily has the correct structure:
+    // <'font-family'># ] | <system-family-name>
+  }
+
+  if (!styling || typeof styling !== "string") {
+    styling = getComputedStyle(document.body)
+              .getPropertyValue("--font-styling")
+           || ""
+  } else {
+    // Assume that styling has the correct structure:
+    // [ [ <'font-style'> || <font-variant-css2> || 
+    //    <'font-weight'> || <font-width-css3> ]?
+  }
+
+  // Prepare to get within 1% of width, but slightly less
+  const target = width / 100
+  // Start with a guess
+  const adjust =  width / text.length
+  let size = adjust
+
+  let loops = 10
+  let ratio = 2
+
+  while (loops--) {
+    const font = `${styling} ${size}px ${family}`
+    const length = getTextLength(text, font)
+    const close = width - length
+
+    if (close < 0) {
+      size -= adjust * ratio
+
+    } else if (close < target) {
+      break
+
+    } else {
+      size += adjust * ratio
+    }
+
+    ratio /= 2
+  }
+
+  return size
 }

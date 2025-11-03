@@ -1,9 +1,8 @@
 /**
- * frontend/src/pages/Watch/Layouts/Portrait.jsx
+ * src/pages/Watch/Layouts/Portrait.jsx
  */
 
 
-import { forwardRef } from 'react'
 import YouTube from 'react-youtube'
 
 import { Loading } from './Loading'
@@ -13,27 +12,24 @@ import { FullScreen } from '../FullScreen'
 import { Controls } from '../Controls'
 
 
-export const Portrait = forwardRef(({
-  youtube,
+export const Portrait = ({
   $ref,
+  youtube,
   ready,
   onReady,
   onStateChange
 }) => {
 
+  // const youtube = {
+  //   id: "youtube-player",   // for iframe
+  //   opts: {
+  //     width,
+  //     height,
+  //     ...
+  //   }
+  // }
 
-  console.log("Portrait ready:", ready, youtube)
-
-  const props = {
-    ...youtube,
-
-    ref: $ref,
-    id: "youtube-player",   // for iframe
-    onReady,
-    onStateChange
-  }
-
-  console.log("props:", props)
+  // console.log("props:", props)
   const className = (ready)
     ? "portrait"
     : "hidden"
@@ -49,7 +45,7 @@ export const Portrait = forwardRef(({
         id="video"
         className={className}
       >
-        <div className="wrapper">
+        <div className="film-wrapper">
           <YouTube
             {...youtube}
             ref={$ref}
@@ -60,10 +56,12 @@ export const Portrait = forwardRef(({
           <Subtitles />
         </div>
         
-        <Transcript />
-        <Controls className="portrait" />
+        <div className="controls-wrapper">
+          <Transcript />
+          <Controls />
+        </div>
         <FullScreen />
       </div>
     </>
   )
-})
+}

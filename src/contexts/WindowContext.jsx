@@ -22,7 +22,6 @@ export const WindowContext = createContext(null);
 export const WindowProvider = ({ children }) => {
   const [ width, setWidth ] = useState(1)
   const [ height, setHeight ] = useState(1)
-  const [ ratio, setRatio ] = useState(1)
 
 
   const resizeWindow = () => {
@@ -31,7 +30,6 @@ export const WindowProvider = ({ children }) => {
       const { innerWidth, innerHeight } = window
       setWidth(innerWidth)
       setHeight(innerHeight)
-      setRatio(innerWidth / innerHeight)
     };
 
     // Debounced handler (e.g. 150ms delay)
@@ -55,8 +53,7 @@ export const WindowProvider = ({ children }) => {
     <WindowContext.Provider
       value ={{
         width,
-        height,
-        ratio
+        height
       }}
     >
       {children}

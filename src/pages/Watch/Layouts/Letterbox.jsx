@@ -3,37 +3,64 @@
  */
 
 
+
 import YouTube from 'react-youtube'
 
+import { Loading } from './Loading'
 import { Subtitles } from '../Subtitles'
 import { Transcript } from '../Transcript'
 import { FullScreen } from '../FullScreen'
 import { Controls } from '../Controls'
 
 
-export const Letterbox = ({ youtube }) => {
+export const Letterbox = ({
+  $ref,
+  youtube,
+  ready,
+  onReady,
+  onStateChange
+}) => {
 
-  return <h1>Letterbox goes here</h1>
+  // const youtube = {
+  //   id: "youtube-player",   // for iframe
+  //   opts: {
+  //     width,
+  //     height,
+  //     ...
+  //   }
+  // }
 
+  const className = (ready)
+    ? "letterbox"
+    : "hidden"
+
+
+
+  //// YouTube needs to be hidden until ready is true,
+  //// Loading should be shown until then
   return (
-    <div
-      id="video"
-    >
-      <div className="wrapper">
-        <YouTube
-          {...youTube}
-          ref={playerRef}
-          id="youtube-player"   // for iframe
-          onReady={onReady}
-          onStateChange={onStateChange}
-        />
-        <Subtitles />
-      </div>
-      <div className={controlsClass}>
+    <>
+      { !ready && <Loading /> }
+      <div
+        id="video"
+        className={className}
+      >
+        
+
+        <div className="film-wrapper">
+          <YouTube
+            {...youtube}
+            ref={$ref}
+            id="youtube-player"   // for iframe
+            onReady={onReady}
+            onStateChange={onStateChange}
+          />
+          <Subtitles />
+        </div>
         <Transcript />
-        <Controls className="controls"/>
+        <Controls />
+        <FullScreen />
       </div>
-      <FullScreen />
-    </div>
+    </>
   )
 }

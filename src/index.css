@@ -1,7 +1,7 @@
 :root {
   --font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   --font-size: 2.1vmin;
-  --font: var(--font-size) var(--font-family);
+  --font: 16px var(--font-family);
   line-height: 1.5;
   font-weight: 400;
 
@@ -31,7 +31,7 @@
   --primary-border: #393;
   --primary-active: #030;
 
-  --controls-size: 64;
+  --controls-size: 32px;
 
   color: var(--light);
   background-color: var(--dark);
@@ -39,6 +39,9 @@
   /* Properties that will be set by JavaScript */
   --video-height: 100;
   --video-width: 100;
+  --transcript-height: 100px;
+  --transcript-width: 100px;
+  --transcript-size: 10px;
   --sub-size: 0.0225px;
   --pre-pad: 10;
   --pre-padpx: calc(var(--pre-pad) * 1px);
@@ -55,6 +58,26 @@ body {
   justify-content: center;
   align-items: center;
 }
+
+/* body:has(.portrait) {
+  background-color: #900;
+}
+
+body:has(.squarish) {
+  background-color: #990;
+}
+
+body:has(.landscape) {
+  background-color: #090;
+}
+
+body:has(.vista) {
+  background-color: #099;
+}
+
+body:has(.letterbox) {
+  background-color: #009;
+} */
 
 #root {
   position: relative;
@@ -120,6 +143,13 @@ button.primary:active:hover,
 
 
 /* CUSTOM / CUSTOM / CUSTOM / CUSTOM / CUSTOM / CUSTOM / CUSTOM */
+
+/* Prevent YouTube's iframe parent from increasing its height */
+iframe {
+  display: block;
+  width: var(--video-width);
+  height: var(--video-height);
+}
 
 #choose {
 
@@ -397,7 +427,7 @@ button.primary:active:hover,
     padding: 0.25em var(--pre-padpx);
   }
 
-  & .wrapper { /* Wraps iframe#youtube-player and .subtitles */
+  & .film-wrapper { /* Wraps iframe#youtube-player + .subtitles */
     position: relative;
 
     .subtitles {
@@ -420,7 +450,11 @@ button.primary:active:hover,
   }
 
   & .transcript {
+    overflow-x: hidden;
     overflow-y: auto;
+      width: var(--transcript-width);
+      height: var(--transcript-height);
+      font-size: var(--transcript-size);
 
     pre {
       width: 100%;
@@ -431,12 +465,83 @@ button.primary:active:hover,
     }
   }
 
+  & .controls {
+    background-color: #900;
+  }
+
   &.portrait {
     flex-direction: column;
 
-    & .transcript {
-      width: calc(var(--video-width) * 1px);
-      flex-shrink: 1;
+    & .controls-wrapper {
+      display: flex;
+      justify-content: stretch;
+      position: relative;
+      height: var(--transcript-height);
+
+      & .controls {
+        align-self: stretch;
+        width: var(--controls-size);
+      }
+    }
+  }
+
+  &.squarish {
+    width: 100vw;
+    justify-content: center;
+
+    & .viewer-wrapper {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100vh;
+    }
+
+    & .controls {
+      width: var(--controls-size);
+    }
+  }
+
+  &.landscape {
+    width: 100vw;
+    justify-content: center;
+
+    & .viewer-wrapper {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      height: 100vh;
+
+      & .controls {
+        height: var(--controls-size);
+      }
+    }
+  }
+
+  &.vista {
+    width: 100vw;
+    justify-content: center;
+    align-items: center;
+
+    & .controls-wrapper {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      height: 100vh;
+
+      & .controls {
+        height: var(--controls-size);
+      }
+    }
+  }
+
+  &.letterbox {
+    width: 100vw;
+    justify-content: center;
+
+    & .controls {
+      width: var(--controls-size);
     }
   }
 }

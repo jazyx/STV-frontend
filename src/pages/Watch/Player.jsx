@@ -24,7 +24,7 @@ export const Player = ({ layout }) => {
     jumpToTime,
   } = useContext(FilmContext)
 
-  console.log("Player youtube:", youtube)
+  // console.log("Player youtube:", youtube)
 
   // youTube = {
   //   videoId: videoId,
@@ -40,7 +40,7 @@ export const Player = ({ layout }) => {
 
   // console.log("FilmContext", JSON.stringify(useContext(FilmContext), null, '  '));
 
-  console.log("PLAYER:", layout, ", youtube:", youtube)
+  // console.log("PLAYER:", layout, ", youtube:", youtube)
 
   const playerRef = useRef()
 
@@ -98,7 +98,6 @@ export const Player = ({ layout }) => {
     //    5: "CUED"
     // ][data] || "UNEXPECTED VALUE"
 
-    // console.log("onStateChange:", data, state)
     if (data === 1) {
       trackTime()
     }
@@ -107,7 +106,6 @@ export const Player = ({ layout }) => {
 
   const onReady = ({ target }) => {
     playerRef.current = target;
-    // console.log("Ready to play...")
     target.pauseVideo()
   }
 

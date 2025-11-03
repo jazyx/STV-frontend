@@ -1,19 +1,66 @@
 /**
- * frontend/src/pages/Watch/Layouts/Squarish.jsx
+ * src/pages/Watch/Layouts/Squarish.jsx
  */
 
 
-import { Player } from '../Player'
+import YouTube from 'react-youtube'
+
+import { Loading } from './Loading'
 import { Subtitles } from '../Subtitles'
 import { Transcript } from '../Transcript'
 import { FullScreen } from '../FullScreen'
 import { Controls } from '../Controls'
 
 
-export const Squarish = (props) => {
+export const Squarish = ({
+  $ref,
+  youtube,
+  ready,
+  onReady,
+  onStateChange
+}) => {
+
+  // const youtube = {
+  //   id: "youtube-player",   // for iframe
+  //   opts: {
+  //     width,
+  //     height,
+  //     ...
+  //   }
+  // }
+
+  const className = (ready)
+    ? "squarish"
+    : "hidden"
 
 
+
+  //// YouTube needs to be hidden until ready is true,
+  //// Loading should be shown until then
   return (
-    <h1>Squarish goes here</h1>
+    <>
+      { !ready && <Loading /> }
+      <div
+        id="video"
+        className={className}
+      >
+        <div className="viewer-wrapper">
+          <div className="film-wrapper">
+            <YouTube
+              {...youtube}
+              ref={$ref}
+              id="youtube-player"   // for iframe
+              onReady={onReady}
+              onStateChange={onStateChange}
+            />
+            <Subtitles />
+          </div>
+
+          <Transcript />
+        </div>
+        <Controls />
+        <FullScreen />
+      </div>
+    </>
   )
 }

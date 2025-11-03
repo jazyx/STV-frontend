@@ -65,7 +65,8 @@ export const FilmProvider = ({ children }) => {
     youtube,
     subTimings,
     transTimings,
-    prePadding
+    prePadding,
+    controlSize
   } = state
   const [ videoTime, setVideoTime ] = useState(0)
   const [ jumpToTime, setJumpToTime ] = useState()
@@ -193,7 +194,7 @@ export const FilmProvider = ({ children }) => {
    * @param {*} payload 
    */
   const setYouTubeProps = (payload) => {
-    console.log("PROVIDER setYouTubeProps:", payload)
+    // console.log("PROVIDER setYouTubeProps:", payload)
     dispatch ({
       type: "SET_YOUTUBE_PROPS",
       payload
@@ -231,6 +232,7 @@ export const FilmProvider = ({ children }) => {
         subTimings,
         transTimings,
         prePadding,
+        controlSize,
         jumpToTime,
 
         selectFilm,

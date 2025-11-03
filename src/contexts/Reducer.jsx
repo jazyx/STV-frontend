@@ -26,7 +26,8 @@ const initialState = {
   youtube: {},
   subTimings: [],
   transTimings: [],
-  prePadding: 0
+  prePadding: 0,
+  controlSize: 0
 }
 
 
@@ -65,8 +66,10 @@ const reducer = (state, action) => {
 
 function setFilms( state, films ) {
   // CSS styles are loaded; set value for transcript pre padding
-  const prePadding = getComputedStyle(document.body)
+  const prePadding  = getComputedStyle(document.body)
                      .getPropertyValue("--pre-pad") * 2
+  const controlSize = parseFloat(getComputedStyle(document.body)
+                     .getPropertyValue("--controls-size"))
   // Set default language for subtitles and transcript to VO
 
   films = films.filter( film => !film.in_progress )
@@ -95,7 +98,7 @@ function setFilms( state, films ) {
     }
   })
 
-  const output = { ...state, films, prePadding }
+  const output = { ...state, films, prePadding, controlSize }
 
   return sortFilms(output) // by year by default
 }
@@ -195,7 +198,7 @@ function addSrt(state, { fileName, content }) {
     const subtitles = convertToSubtitles(content, offset)
     language.subtitles = subtitles
     film.longestLine = getLongestLine(subtitles)
-    console.log("film.longestLine:", film.longestLine)
+    // console.log("film.longestLine:", film.longestLine)
 
     return structuredClone(film)
   })

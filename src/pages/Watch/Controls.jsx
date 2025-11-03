@@ -6,12 +6,10 @@
 import React from 'react'
 
 
-export const Controls = ({ className }) => {
-
-  return ""
+export const Controls = () => {
   
   return (
-    <div className={className}>
+    <div className="controls">
       here
     </div>
   )

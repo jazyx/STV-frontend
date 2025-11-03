@@ -13,14 +13,17 @@
 import { useContext, useEffect } from 'react'
 import { WindowContext, FilmContext } from '../../contexts'
 import { Player } from './Player'
-import { getTextLength } from '../../utilities/textLength'
+import {
+  getTextLength,
+  getFontSizeToFit
+} from '../../utilities/textLength'
 
 
 
 const HEIGHT_FOR_TRANSCRIPT = 0.2
 const WIDTH_FOR_TRANSCRIPT  = 0.3
-const SIZE_FOR_CONTROLS     = 64
 const FULL_SCREEN_RATIO     = 0.125
+const MAX_TRANSCRIPT_SIZE   = 16
 
 
 
@@ -31,22 +34,28 @@ export const Watch = () => {
     film,
     setYouTubeProps,
     transTimings,
-    prePadding
+    prePadding,
+    controlSize
   } = useContext(FilmContext)
   const { aspect, longestLine, videoId } = film
 
+
+  const opts = {
+    playerVars: {
+      autoplay: 0,
+      cc_load_policy: 0 // switch off built-in subtitles
+    }
+  }
+
   const props = {
     videoId,
-    opts: {
-      playerVars: {
-        autoplay: 0,
-        cc_load_policy: 0 // switch off built-in subtitles
-      }
-    }
+    opts
   }
 
   // Assume that the SRTs are still loading
   let layout = "Loading"
+
+  let transcriptHeight = height
 
 
   if (!loading.length) {
@@ -62,7 +71,7 @@ export const Watch = () => {
     //   * Divide by aspect to get video height
     //   * Limit height to window height
     //   * Multiply by aspect to get max width
-    const transcriptWidth = (showTranscript)
+    let transcriptWidth = (showTranscript)
       ? (
           Math.min(
             WIDTH_FOR_TRANSCRIPT * width, // maximum allowed
@@ -70,12 +79,6 @@ export const Watch = () => {
           ) + prePadding // include padding applied to pre elements
         )
       : 0
-
-    console.log(
-      "max width:", WIDTH_FOR_TRANSCRIPT * width)
-    console.log(
-      "longestLine:", longestLine, getTextLength(longestLine))
-    console.log("transcriptWidth:", transcriptWidth)
 
     // Calculate width available for video if transcript at side
     const availableWidth = width - transcriptWidth
@@ -97,36 +100,38 @@ export const Watch = () => {
       return Math.min(width, availableHeight * aspect)
     })()
 
-    // 3. Choose between 1 and 2
-    // 4. Determine which of the five layouts is optimal:
+    // 3. Determine which of the five layouts is optimal:
     if (topWidth > sideWidth) {
       // Place the transcript below the video: Squarish | Portrait
-      props.width = topWidth + ""
-      props.height = topWidth / aspect + ""
+      opts.width = topWidth
+      opts.height = topWidth / aspect
+      transcriptHeight = height - opts.height
 
-      if ( width - topWidth < SIZE_FOR_CONTROLS) {
+      if ( width - topWidth < controlSize) {
         // The video is (almost) the full width of the window.
         // Place Controls vertically to the right of the transcript
         layout = "Portrait"
+        transcriptWidth = topWidth - controlSize
 
       } else {
         // Place the Controls in the gap down the right side
         layout = "Squarish"
+        transcriptWidth = topWidth
       }
 
     } else {
       // The window is wide enough to show the transcript to the
       // right
-      props.width = sideWidth
-      props.height = sideWidth / aspect
+      opts.width = sideWidth
+      opts.height = sideWidth / aspect
 
       const widthLeft = width - sideWidth - transcriptWidth
 
-      if (SIZE_FOR_CONTROLS < widthLeft) {
+      if (controlSize < widthLeft) {
         // There's room for Contols to the right of the transcript
         layout = "Letterbox"
 
-      } else if (height - props.height < SIZE_FOR_CONTROLS) {
+      } else if (height - opts.height < controlSize) {
           // The video is (almost) the full height of the window.
           // Place Controls horizontally above the transcript
           layout = "Vista"
@@ -137,19 +142,33 @@ export const Watch = () => {
       }
     }
 
-    document.body.style.setProperty("--video-height", props.height)
-    document.body.style.setProperty("--video-width", props.width)
+    const bestSize = Math.min(getFontSizeToFit(
+      { text: longestLine, width: transcriptWidth - prePadding }
+    ), MAX_TRANSCRIPT_SIZE)
+
+    document.body.style.setProperty(
+      "--transcript-size", bestSize + "px"
+    )
+    document.body.style.setProperty(
+      "--video-height", opts.height + "px"
+    )
+    document.body.style.setProperty(
+      "--video-width", opts.width + "px"
+    )
     document.body.style.setProperty(
       "--transcript-width", transcriptWidth + "px"
     )
+    document.body.style.setProperty(
+      "--transcript-height", transcriptHeight + "px"
+    )
     // Set size of the FullScreen button
-    document.body.style.setProperty("--full-size", `min(64px, ${props.height * FULL_SCREEN_RATIO}px)`);
+    document.body.style.setProperty("--full-size", `min(64px, ${opts.height * FULL_SCREEN_RATIO}px)`);
   }
 
 
   useEffect(() => {
     setYouTubeProps(props)
-  }, [props.width])
+  }, [props.opts.width])
 
 
   return <Player layout={layout} />
