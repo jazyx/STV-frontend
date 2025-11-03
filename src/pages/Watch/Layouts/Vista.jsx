@@ -10,10 +10,10 @@ import { FullScreen } from '../FullScreen'
 import { Controls } from '../Controls'
 
 
-export const Wide = (props) => {
+export const Vista = (props) => {
 
 
   return (
-    <h1>Wide goes here</h1>
+    <h1>Vista goes here</h1>
   )
 }

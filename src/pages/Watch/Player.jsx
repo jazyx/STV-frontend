@@ -4,35 +4,33 @@
 
 
 import { useRef, useEffect, useContext } from 'react'
-import YouTube from 'react-youtube'
 import { FilmContext } from '../../contexts'
+import Layouts  from './Layouts'
+// {
+//   Loading,
+//   Letterbox,
+//   Wide,
+//   Landscape,
+//   Squarish,
+//   Portrait
+// }
 
 
-export const Player = () => {
+export const Player = ({ layout }) => {
   const {
-  //   width = "560",
-  //   height = "315",
-  //   videoId = "BH5Y9A2MHQA",
-    youTube,
+    youtube,
     setCurrentTime,
     jumpTo,
     jumpToTime,
-    className = null
   } = useContext(FilmContext)
-  // const {
-  //   youTube,
-  //   setCurrentTime,
-  //   jumpTo,
-  //   jumpToTime,
-  // } = useContext(FilmContext)
 
-  // const youTube = {
-  //   className: className, // for iframe's div parent
+  console.log("Player youtube:", youtube)
+
+  // youTube = {
   //   videoId: videoId,
+  //   height,
+  //   width,
   //   opts: {
-  //     height,
-  //     width,
-  //     className,
   //     playerVars: {
   //       autoplay: 0,
   //       cc_load_policy: 0 // switch off built-in subtitles
@@ -40,6 +38,9 @@ export const Player = () => {
   //   }
   // }
 
+  // console.log("FilmContext", JSON.stringify(useContext(FilmContext), null, '  '));
+
+  console.log("PLAYER:", layout, ", youtube:", youtube)
 
   const playerRef = useRef()
 
@@ -81,19 +82,20 @@ export const Player = () => {
 
 
   const onStateChange = ({ data }) => {
-    // 0: ENDED — Video has finished playing.
-    // 1: PLAYING — Video is playing.
-    // 2: PAUSED — Video is paused.
-    // 3: BUFFERING — Video is buffering.
-    // 5: VIDEO CUED — Video is cued (not yet playing).
+    // -1: UNSTARTED  — Video has not started playing yet.
+    //  0: ENDED      — Video has finished playing.
+    //  1: PLAYING    — Video is playing.
+    //  2: PAUSED     — Video is paused.
+    //  3: BUFFERING  — Video is buffering.
+    //  5: VIDEO CUED — Video is cued (not yet playing).
 
     // const state = [
-    //   "ENDED",
-    //   "PLAYING",
-    //   "PAUSED",
-    //   "BUFFERING",
-    //   "WHAT FOUR?",
-    //   "VIDEO CUED"
+    //   -1: "UNSTARTED"
+    //    0: "ENDED"
+    //    1: "PLAYING"
+    //    2: "PAUSED"
+    //    3: "BUFFERING"
+    //    5: "CUED"
     // ][data] || "UNEXPECTED VALUE"
 
     // console.log("onStateChange:", data, state)
@@ -127,9 +129,14 @@ export const Player = () => {
   useEffect(seek, [jumpToTime])
 
 
+  const Layout = Layouts[layout]
+
+
   return (
-    <YouTube
-      {...youTube}
+    <Layout
+      youtube={youtube}
+      $ref={playerRef}
+      ready={!!playerRef.current}
       id="youtube-player"   // for iframe
       onReady={onReady}
       onStateChange={onStateChange}

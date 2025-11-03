@@ -1,170 +1,156 @@
 /**
  * components/Video/index.jsx
+ *
+ * The Watch route and this component will be displayed
+ *
+ * Choose which layout to use for the Player;
+ * = Use Loading until the requested SRT files are available
+ * = Use window width and height, and longestLine of transcript
+ *   to determine which of the other layouts to use.
  */
 
 
 import { useContext, useEffect } from 'react'
 import { WindowContext, FilmContext } from '../../contexts'
 import { Player } from './Player'
-import { Subtitles } from './Subtitles'
-import { Transcript } from './Transcript'
-import { FullScreen } from './FullScreen'
-import { Controls } from './Controls'
 import { getTextLength } from '../../utilities/textLength'
 
-import {
-  Letterbox,
-  Wide,
-  Landscape,
-  Squarish,
-  Portrait 
-} from './Layouts'
 
 
 const HEIGHT_FOR_TRANSCRIPT = 0.2
 const WIDTH_FOR_TRANSCRIPT  = 0.3
 const SIZE_FOR_CONTROLS     = 64
+const FULL_SCREEN_RATIO     = 0.125
+
 
 
 export const Watch = () => {
   const { width, height } = useContext(WindowContext)
   const {
+    loading,
     film,
-    videoId,
     setYouTubeProps,
     transTimings,
     prePadding
   } = useContext(FilmContext)
+  const { aspect, longestLine, videoId } = film
 
-
-  const { aspect, longestLine } = film
-  let flexed = false
-  let controlsClass
-
-
-  const opts = {
-    playerVars: {
-      autoplay: 0,
-      cc_load_policy: 0 // switch off built-in subtitles
+  const props = {
+    videoId,
+    opts: {
+      playerVars: {
+        autoplay: 0,
+        cc_load_policy: 0 // switch off built-in subtitles
+      }
     }
   }
 
-  // Maximize video size if transcript is not to be shown
-  const adjust = !!transTimings.length + 0 // 0 | 1
+  // Assume that the SRTs are still loading
+  let layout = "Loading"
 
-  // Set film.width and .height to ensure the video fills the
-  // width of the window. Player needs width, height and videoId.
-  // 1. Fix minimum width of transcript on right to fit (max 480px)
-  //   * Calculate remaining width
-  //   * Divide by aspect to get video height
-  //   * Limit height to window height
-  //   * Multiply by aspect to get max width
-  const preWidth = (Math.min(
-    WIDTH_FOR_TRANSCRIPT * width,
-    getTextLength(longestLine)
-  ) + prePadding) * adjust
 
-  console.log("WIDTH_FOR_TRANSCRIPT * width:", WIDTH_FOR_TRANSCRIPT * width)
-  console.log("longestLine:", longestLine, getTextLength(longestLine))
-  console.log("preWidth * adjust:", preWidth * adjust)
+  if (!loading.length) {
+    // All the requested SRT files are available. Use best layout
 
-  const availableWidth = width - preWidth * adjust
+    const showTranscript = !!transTimings.length
 
-  const sideWidth = (() => {
-    const videoHeight = Math.min(height, availableWidth / aspect)
-    return videoHeight * aspect
-  })()
+    // Set film.width and .height to ensure the video fills the
+    // width of the window. Player needs width, height and videoId.
+    // 1. Fix minimum width of transcript on right to fit
+    //    (max 480px)
+    //   * Calculate remaining width
+    //   * Divide by aspect to get video height
+    //   * Limit height to window height
+    //   * Multiply by aspect to get max width
+    const transcriptWidth = (showTranscript)
+      ? (
+          Math.min(
+            WIDTH_FOR_TRANSCRIPT * width, // maximum allowed
+            getTextLength(longestLine)   // minimum for no wrapping
+          ) + prePadding // include padding applied to pre elements
+        )
+      : 0
 
-  // 2. Fix minimum height at bottom to 240px
-  //   * Calculate remaining height
-  //   * Multiply by aspect to get video width
-  //   * Limit to window width to get max width
-  const availableHeight = height * (1 - adjust * HEIGHT_FOR_TRANSCRIPT)
+    console.log(
+      "max width:", WIDTH_FOR_TRANSCRIPT * width)
+    console.log(
+      "longestLine:", longestLine, getTextLength(longestLine))
+    console.log("transcriptWidth:", transcriptWidth)
 
-  const topWidth = (() => {
-    return Math.min(width, availableHeight * aspect)
-  })()
+    // Calculate width available for video if transcript at side
+    const availableWidth = width - transcriptWidth
 
-  // 3. Choose between 1 and 2
-  // 4. Set:
-  //   * "left" class, if necessary
-  //   * --video-width and -height
-  if (topWidth > sideWidth) {
-    // Place the transcript below the video
-    opts.width = topWidth
-    opts.height = topWidth / aspect
-    opts.className = "top"
-    if ( width - topWidth < SIZE_FOR_CONTROLS) {
-      // The video is (almost) the full width of the window. Place
-      // the Controls vertically to the right of the transcript
-      controlsClass = "flexed vertical"
-      flexed = true
+    const sideWidth = (() => {
+      // videoHeight could be full window height, or limited height
+      const videoHeight = Math.min(height, availableWidth / aspect)
+      return videoHeight * aspect
+    })()
+
+    // 2. Determine maximum video height if transcript at bottom
+    //   * Calculate remaining height
+    //   * Multiply by aspect to get video width
+    //   * Limit to window width to get max width
+    const availableHeight = height * (1 - showTranscript * HEIGHT_FOR_TRANSCRIPT)
+
+    // Use this to fix video width (it can't be greater than width)
+    const topWidth = (() => {
+      return Math.min(width, availableHeight * aspect)
+    })()
+
+    // 3. Choose between 1 and 2
+    // 4. Determine which of the five layouts is optimal:
+    if (topWidth > sideWidth) {
+      // Place the transcript below the video: Squarish | Portrait
+      props.width = topWidth + ""
+      props.height = topWidth / aspect + ""
+
+      if ( width - topWidth < SIZE_FOR_CONTROLS) {
+        // The video is (almost) the full width of the window.
+        // Place Controls vertically to the right of the transcript
+        layout = "Portrait"
+
+      } else {
+        // Place the Controls in the gap down the right side
+        layout = "Squarish"
+      }
+
     } else {
-      // Place the Controls down the right side
-      controlsClass = "vertical"
+      // The window is wide enough to show the transcript to the
+      // right
+      props.width = sideWidth
+      props.height = sideWidth / aspect
+
+      const widthLeft = width - sideWidth - transcriptWidth
+
+      if (SIZE_FOR_CONTROLS < widthLeft) {
+        // There's room for Contols to the right of the transcript
+        layout = "Letterbox"
+
+      } else if (height - props.height < SIZE_FOR_CONTROLS) {
+          // The video is (almost) the full height of the window.
+          // Place Controls horizontally above the transcript
+          layout = "Vista"
+
+      } else  {
+        // Place the Controls in the space above the video
+        layout = "Landscape"
+      }
     }
 
-  } else {
-    opts.width = sideWidth
-    opts.height = sideWidth / aspect
-    opts.className = "left"
-    if ( height - opts.height < SIZE_FOR_CONTROLS) {
-      // The video is (almost) the full height of the window. Place
-      // the Controls horizontally under the transcript
-      controlsClass = "flexed horizontal"
-      flexed = true
-    } else {
-      // There's room for Controls under the video
-      controlsClass = "horizontal"
-    }
+    document.body.style.setProperty("--video-height", props.height)
+    document.body.style.setProperty("--video-width", props.width)
+    document.body.style.setProperty(
+      "--transcript-width", transcriptWidth + "px"
+    )
+    // Set size of the FullScreen button
+    document.body.style.setProperty("--full-size", `min(64px, ${props.height * FULL_SCREEN_RATIO}px)`);
   }
-
-
-  document.body.style.setProperty("--video-height", opts.height)
-  document.body.style.setProperty("--video-width", opts.width)
-  document.body.style.setProperty("--pre-width", preWidth + "px")
-
-  document.body.style.setProperty("--full-size", `min(64px, ${opts.height * 0.125}px)`);
-
 
 
   useEffect(() => {
-    setYouTubeProps({
-      videoId,
-      opts
-    })
-  }, [videoId])
+    setYouTubeProps(props)
+  }, [props.width])
 
 
-  return (flexed)
-    // Attach the Controls to the Transcript
-    ? (
-      <div
-        id="video"
-      >
-        <div className="wrapper">
-          <Player {...opts} />
-          <Subtitles />
-        </div>
-        <div className={controlsClass}>
-          <Transcript />
-          <Controls className="controls"/>
-        </div>
-        <FullScreen />
-      </div>
-    )
-    // Leave the Controls in the available space
-    : (
-      <div
-        id="video"
-      >
-        <div className="wrapper">
-          <Player {...opts} />
-          <Subtitles />
-        </div>
-        <Transcript />
-        <Controls className={`controls ${controlsClass}`} />
-        <FullScreen />
-      </div>
-    )
+  return <Player layout={layout} />
 }

@@ -2,17 +2,22 @@
  * frontend/src/pages/Watch/Layouts/index.jsx
  */
 
+import { Loading } from "./Loading";
 import { Letterbox } from "./Letterbox";
-import { Wide } from "./Wide";
+import { Vista } from "./Vista";
 import { Landscape } from "./Landscape";
 import { Squarish } from "./Squarish";
 import { Portrait } from "./Portrait";
 
 
-export {
+const layouts = {
+  Loading,
   Letterbox,
-  Wide,
+  Vista,
   Landscape,
   Squarish,
   Portrait
 }
+
+
+export default layouts

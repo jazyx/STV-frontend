@@ -70,8 +70,8 @@ export const Selection = ({
   const startWatching = () => {
     // Start preloading SRT files and the YouTube player
     preload()
-    // Show the Watch screen
-    navigate("/loading")
+    // Show the Watch screen: Loading will show initially.
+    navigate("/watch")
   }
 
   return (

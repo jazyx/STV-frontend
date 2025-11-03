@@ -380,57 +380,25 @@ button.primary:active:hover,
 }
 
 #video {
+  display: flex;
+
+  &.hidden {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+
   font-size: var(--font-size);
 
-  pre {
-    /* box-sizing: border-box; */
+  & pre {
     font-family: var(--font-family);
+    white-space: pre-wrap;
+    margin: 0;
+    padding: 0.25em var(--pre-padpx);
   }
 
-  /*
-   We have to deal with five cases:
-   0. Letterbox - the video and transcript leave enough space
-      around them to place full-height controls vertically on the
-      right
-      * video, transcript and controls are all in a flex
-        container with default row direction
-   1. Wide - the video (almost) fills the full height, so:
-      * the transcript is to the right
-      * the controls are at its foot
-      * both are wrapped in div.flexed with flex-direction column
-   2. Landscape — to make the video is big as possible, ...
-      * the transcript is at its narrowest to the right
-      * the video is slightly compressed into the remaining space
-      * there is enough space below the video for the controls
-      * there is no div.flexed
-   ## In both cases, the iframe will have a parent div.left
-   3. Squarish - the video can be slightly bigger if a short
-      transcript is placed below it, and with a gap on either side
-      * the transcript is placed below the video (not much space)
-      * the controls are in the gap to the right of the video +
-        transcript
-      * video and transcript are in one div, controls in another
-      * video+transcript div and controls div have flex parent
-    4. Portrait - the video fills the full width of the window
-      * the transcript expands to fill all the space below the
-        video
-      * there is some space to the right of the transcript for
-        a vertical controls column
-      * both are wrapped in div.flexed (with flex-direction row)
-
-    ## In all cases, the iframe + subtitles combo will be in a
-       div.wrapper
-   */
-
-  .controls {
-    flex-basis: 64px;
-    flex-basis: 64px;
-    background-color: #f009;
-  }
-
-  .wrapper { /* Wraps iframe#youtube-player and .subtitles */
+  & .wrapper { /* Wraps iframe#youtube-player and .subtitles */
     position: relative;
-    flex-shrink: 1;
 
     .subtitles {
       position: absolute;
@@ -439,35 +407,22 @@ button.primary:active:hover,
       width: 100%;
       display: flex;
       justify-content: center;
-      pointer-events: none;
       font-size: calc(var(--video-width) * var(--sub-size));
 
       pre {
         color: #fff;
         background-color: #0006;
-        padding: 0 0.5em;
         width: fit-content;
         max-width: var(--video-width);
-        white-space: pre-wrap;
         text-align: center;
-        margin: 0;
-        pointer-events: all;
       }
     }
   }
 
-  .transcript {
-    height: calc(100vh - (var(--video-height) * 1px));
-    /* width: calc(var(--video-width) * 0.5px); */
-    width: var(--video-width);
-    background-color: #000;
-    overflow: auto;
-    /* box-sizing: border-box; */
+  & .transcript {
+    overflow-y: auto;
 
     pre {
-      padding: 0.25em var(--pre-padpx);
-      margin: 0;
-      white-space: pre-wrap;
       width: 100%;
 
       &.current {
@@ -476,58 +431,12 @@ button.primary:active:hover,
     }
   }
 
-  .flexed {
-    display: flex;
-    height: calc(100vh - (var(--video-height) * 1px));
+  &.portrait {
+    flex-direction: column;
 
-    /* & .transcript {
-      height: calc(100% - (var(--controls-size) * 1px));
-    } */
-
-
-      & .transcript {
-        flex: 1
-      }
-
-    &.horizontal {
-      height: 100vh;
-      flex-direction: column;
-      align-items: stretch;
-    }
-    background: green;
-    position: relative;
-
-    .controls {
-
-    }
-  }
-
-  &:has(.left) {
-    position: relative;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    display: flex;
-    justify-content: space-around;
-    /* font-size: 2.3vmin; */
-    overflow: hidden;
-
-    .subtitles {
-      transform: translateY(15%);
-    }
-
-    .transcript {
-      height: 100vh;
-      flex-shrink: 0;
-      /* background-color: #F006; */
-      /* width: auto;
-      max-width: calc(100vw - (var(--video-width) * 1px)); */
-      width: var(--pre-width);
-      overflow-x: hidden;
-
-      /* pre {
-        width: var(--pre-width);
-      } */
+    & .transcript {
+      width: calc(var(--video-width) * 1px);
+      flex-shrink: 1;
     }
   }
 }

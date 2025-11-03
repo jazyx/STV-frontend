@@ -3,22 +3,30 @@
  */
 
 
-import { Player } from '../Player'
+import YouTube from 'react-youtube'
+
 import { Subtitles } from '../Subtitles'
 import { Transcript } from '../Transcript'
 import { FullScreen } from '../FullScreen'
 import { Controls } from '../Controls'
 
 
-export const Letterbox = (props) => {
+export const Letterbox = ({ youtube }) => {
 
+  return <h1>Letterbox goes here</h1>
 
   return (
     <div
       id="video"
     >
       <div className="wrapper">
-        <Player {...props} />
+        <YouTube
+          {...youTube}
+          ref={playerRef}
+          id="youtube-player"   // for iframe
+          onReady={onReady}
+          onStateChange={onStateChange}
+        />
         <Subtitles />
       </div>
       <div className={controlsClass}>

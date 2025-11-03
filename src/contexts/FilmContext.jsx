@@ -35,8 +35,6 @@
  * backend. This can be used to populate cards in the Watch
  * component, for choosing which film to watch in which
  * language(s).
- *
- *
  */
 
 
@@ -64,15 +62,13 @@ export const FilmProvider = ({ children }) => {
     loading,
     loaded,
     film,
+    youtube,
     subTimings,
     transTimings,
     prePadding
   } = state
   const [ videoTime, setVideoTime ] = useState(0)
   const [ jumpToTime, setJumpToTime ] = useState()
-
-  console.log("prePadding:", prePadding)
-
 
 
   // Callback from getRandomSample()
@@ -154,7 +150,7 @@ export const FilmProvider = ({ children }) => {
   }
 
 
-  /** Called by Loading.jsx
+  /** Called by Selection.jsx
    *
    * Checks which SRT files are needed, and starts loading them.
    * `film` will already have been set to an object with a
@@ -192,7 +188,12 @@ export const FilmProvider = ({ children }) => {
   }
 
 
+  /**
+   * Called by the Watch component
+   * @param {*} payload 
+   */
   const setYouTubeProps = (payload) => {
+    console.log("PROVIDER setYouTubeProps:", payload)
     dispatch ({
       type: "SET_YOUTUBE_PROPS",
       payload
@@ -225,6 +226,7 @@ export const FilmProvider = ({ children }) => {
         videoId,
         loading,
         film,
+        youtube,
         videoTime,
         subTimings,
         transTimings,
