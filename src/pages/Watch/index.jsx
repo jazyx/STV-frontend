@@ -11,6 +11,7 @@
 
 
 import { useContext, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { WindowContext, FilmContext } from '../../contexts'
 import { Player } from './Player'
 import {
@@ -38,6 +39,12 @@ export const Watch = () => {
     controlSize
   } = useContext(FilmContext)
   const { aspect, longestLine, videoId } = film
+
+
+  if (!videoId) {
+    // The user requested this route from the browser address bar
+    useNavigate()("/", { replate: true })
+  }
 
 
   const opts = {

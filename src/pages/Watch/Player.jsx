@@ -24,23 +24,17 @@ export const Player = ({ layout }) => {
     jumpToTime,
   } = useContext(FilmContext)
 
-  // console.log("Player youtube:", youtube)
-
   // youTube = {
-  //   videoId: videoId,
+  //   videoId,
   //   height,
   //   width,
   //   opts: {
   //     playerVars: {
   //       autoplay: 0,
-  //       cc_load_policy: 0 // switch off built-in subtitles
+  //       cc_load_policy: 0
   //     }
   //   }
   // }
-
-  // console.log("FilmContext", JSON.stringify(useContext(FilmContext), null, '  '));
-
-  // console.log("PLAYER:", layout, ", youtube:", youtube)
 
   const playerRef = useRef()
 

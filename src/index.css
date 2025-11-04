@@ -31,7 +31,7 @@
   --primary-border: #393;
   --primary-active: #030;
 
-  --controls-size: 32px;
+  --controls-size: 48px;
 
   color: var(--light);
   background-color: var(--dark);
@@ -466,7 +466,16 @@ iframe {
   }
 
   & .controls {
-    background-color: #900;
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    background-color: #300;
+
+    & > div {
+      width: var(--controls-size);
+      height: var(--controls-size);
+      background-color: #6006;
+    }
   }
 
   &.portrait {
@@ -479,6 +488,7 @@ iframe {
       height: var(--transcript-height);
 
       & .controls {
+        flex-direction: column;
         align-self: stretch;
         width: var(--controls-size);
       }
@@ -497,6 +507,7 @@ iframe {
     }
 
     & .controls {
+      flex-direction: column;
       width: var(--controls-size);
     }
   }
@@ -514,6 +525,10 @@ iframe {
 
       & .controls {
         height: var(--controls-size);
+
+        & .full-screen {
+          order: 2;
+        }
       }
     }
   }
@@ -532,6 +547,10 @@ iframe {
 
       & .controls {
         height: var(--controls-size);
+
+        & .full-screen {
+          order: 2;
+        }
       }
     }
   }
@@ -541,19 +560,29 @@ iframe {
     justify-content: center;
 
     & .controls {
+      flex-direction: column;
       width: var(--controls-size);
     }
   }
 }
 
 
-ul#tabs button.full-screen {
-  --button: var(--gold);
-  --button-border: var(--gold);
-  --button-active: var(--old);
+/* FULL SCREEN // FULL SCREEN // FULL SCREEN // FULL SCREEN */
 
-  width: var(--tab);
+.full-screen {
+  width: var(--controls-size);
+  height: var(--controls-size);
+  opacity: 0.25;
+
   border-radius: var(--gap);
+
+  &:hover {
+    opacity: 1;
+
+    & path {
+      fill: #888;
+    }
+  }
 
   &:active:hover path {
     fill: #fff;
@@ -562,18 +591,6 @@ ul#tabs button.full-screen {
   img {
     width: 100%;
   }
-}
-
-
-/* FULL SCREEN // FULL SCREEN // FULL SCREEN // FULL SCREEN */
-
-.full-screen {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: var(--full-size);
-  height: var(--full-size);
-  opacity: 0.25;
 }
 
 /* Hide collapse when not fullscreen */

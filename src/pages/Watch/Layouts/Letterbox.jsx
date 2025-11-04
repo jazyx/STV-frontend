@@ -9,7 +9,6 @@ import YouTube from 'react-youtube'
 import { Loading } from './Loading'
 import { Subtitles } from '../Subtitles'
 import { Transcript } from '../Transcript'
-import { FullScreen } from '../FullScreen'
 import { Controls } from '../Controls'
 
 
@@ -21,12 +20,15 @@ export const Letterbox = ({
   onStateChange
 }) => {
 
-  // const youtube = {
-  //   id: "youtube-player",   // for iframe
+  // youTube = {
+  //   videoId,
+  //   height,
+  //   width,
   //   opts: {
-  //     width,
-  //     height,
-  //     ...
+  //     playerVars: {
+  //       autoplay: 0,
+  //       cc_load_policy: 0
+  //     }
   //   }
   // }
 
@@ -59,7 +61,6 @@ export const Letterbox = ({
         </div>
         <Transcript />
         <Controls />
-        <FullScreen />
       </div>
     </>
   )

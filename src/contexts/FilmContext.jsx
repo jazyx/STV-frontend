@@ -81,6 +81,22 @@ export const FilmProvider = ({ children }) => {
   }
 
 
+  const setCustomCSSValues = () => {
+    // CSS styles are loaded; set value for transcript pre padding
+    const prePadding  = getComputedStyle(document.body)
+                      .getPropertyValue("--pre-pad") * 2
+    const controlSize = parseFloat(getComputedStyle(document.body)
+                      .getPropertyValue("--controls-size"))
+    dispatch({
+      type: "SET_CUSTOM_CSS_VALUES",
+      payload: {
+        prePadding,
+        controlSize
+      }
+    })
+  }
+
+
   const selectFilm = payload => {
     dispatch({
       type: "SELECT_FILM",
@@ -100,11 +116,6 @@ export const FilmProvider = ({ children }) => {
   const getRandomSample = () => {
     const url= origin+"/sample"
 
-    // fetch(url)
-    //   .then(response => response.json())
-    //   .then(setFilms)
-    //   .catch(error => console.log("error:", error))
-
     fetch(url)
       .then(response => response.text())
       .then(text => {
@@ -116,6 +127,7 @@ export const FilmProvider = ({ children }) => {
         }
       })
       .then(setFilms)
+      .then(setCustomCSSValues)
       .catch(error => console.log("error:", error))
   }
   useEffect(getRandomSample, [])

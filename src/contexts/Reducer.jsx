@@ -37,6 +37,9 @@ const reducer = (state, action) => {
     case "SET_FILMS":
       return setFilms(state, payload)
 
+    case "SET_CUSTOM_CSS_VALUES":
+      return setCustomCSSValues(state, payload)
+
     case "SELECT_FILM":
       return selectFilm(state, payload)
 
@@ -65,13 +68,7 @@ const reducer = (state, action) => {
 
 
 function setFilms( state, films ) {
-  // CSS styles are loaded; set value for transcript pre padding
-  const prePadding  = getComputedStyle(document.body)
-                     .getPropertyValue("--pre-pad") * 2
-  const controlSize = parseFloat(getComputedStyle(document.body)
-                     .getPropertyValue("--controls-size"))
   // Set default language for subtitles and transcript to VO
-
   films = films.filter( film => !film.in_progress )
   films.forEach( film => {
     const { vo } = film
@@ -98,9 +95,14 @@ function setFilms( state, films ) {
     }
   })
 
-  const output = { ...state, films, prePadding, controlSize }
+  const output = { ...state, films }
 
   return sortFilms(output) // by year by default
+}
+
+
+function setCustomCSSValues ( state, { prePadding, controlSize }) {
+  return { ...state, prePadding, controlSize} 
 }
 
 
@@ -197,7 +199,7 @@ function addSrt(state, { fileName, content }) {
     const { offset } = language
     const subtitles = convertToSubtitles(content, offset)
     language.subtitles = subtitles
-    film.longestLine = getLongestLine(subtitles)
+    language.longestLine = getLongestLine(subtitles)
     // console.log("film.longestLine:", film.longestLine)
 
     return structuredClone(film)
@@ -214,16 +216,21 @@ function addSrt(state, { fileName, content }) {
 }
 
 
-// Set state.subTimings to the object associated with the subtitle
-// language.
+
 function setTimings(state) {
-  const { film } = state
+  let { film } = state
   const { subtitles, transcript, languages } = film
+
+  // Set state.subTimings to the object associated with the 
+  // subtitle language.
   const subTimings = languages.find( language => (
       language.lang === subtitles
     ))?.subtitles
   || []
 
+  // Set state.transTimings to the object associated with the 
+  // transcript language, and state.longestLine to the longest
+  // line in the transcript.
   const transcriptData = languages.find( language => (
     language.lang === transcript
   )) || {}
@@ -231,7 +238,13 @@ function setTimings(state) {
   const longestLine = transcriptData.longestLine
     || (transcriptData.longestLine = getLongestLine(transTimings))
 
-  return {...state, subTimings, transTimings, longestLine }
+  console.log("setTimings longestLine:", longestLine)
+
+  film.longestLine = longestLine
+  film = structuredClone(film)
+
+
+  return {...state, film, subTimings, transTimings }
 }
 
 

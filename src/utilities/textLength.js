@@ -25,11 +25,14 @@ let font
  * @param {*} customFont is optional. If used, it should have the
  *                 structure "<font-size> <font-family>". For
  *                 example '2vmin "Google Sans",Roboto,sans-serif'
+ * @param {*} remember: if remember is truthy and customFont is set
+ *                 then its value will be stored for future use, so
+ *                 customFont will not need to be sent again.
  * @returns        the width of the given string in the
  *                 appropriate font in pixels (as a decimal number)
  */
 export
-function getTextLength(text, customFont, doSet) {
+function getTextLength(text, customFont, remember) {
   if (!context) {
     context = document.createElement("canvas").getContext("2d")
   }
@@ -39,7 +42,7 @@ function getTextLength(text, customFont, doSet) {
       // Assume that customFont has the correct structure:
       // [ [ <'font-style'> || <font-variant-css2> || <'font-weight'> || <font-width-css3> ]? <'font-size'> [ / <'line-height'> ]? <'font-family'># ] | <system-family-name>
 
-      if (doSet) {
+      if (remember) {
         font = customFont
       }
 
@@ -51,7 +54,7 @@ function getTextLength(text, customFont, doSet) {
   if (!font && !customFont) {
     font = getComputedStyle(document.body)
            .getPropertyValue("--font")
-  }
+  } // may still be undefined, so default will be "10px sans-serif"
   const fontToUse =  customFont || font
 
   context.font = fontToUse
