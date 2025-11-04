@@ -4,7 +4,6 @@
  * Displays information about the Film whose Card was most recently
  * clicked:
  *
- *   + VO Title (year of release)
  *   + blurb
  *   + Drop-down menus for available subtitle and transcript
  *     languages
@@ -13,7 +12,8 @@
  * Clicking on one of the drop-down menus sets the value for that
  * menu's field in FilmContext
  *
- * Clicking on Watch...
+ * Clicking on Watch loads the appropriate SRT files and jumps to
+ * the /watch route
  */
 
 
@@ -21,7 +21,7 @@ import { useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FilmContext } from '../../contexts'
-import { Language } from './Language'
+import { Language } from '../../components/Language'
 
 
 export const Selection = ({
@@ -36,19 +36,9 @@ export const Selection = ({
     preload
   } = useContext(FilmContext)
 
-  // const { languages } = film
-
-  // if (!title) {
-  //   return
-  // }
-
-  // const blurb = languages.find(
-  //   ({ lang }) => lang === vo // TODO: use UI language|flag buttons
-  // ).blurb
-
   const select = ({ target }) => {
-    const { name, value } = target
-    setLanguage(name, value)
+    const { name: field, value: code } = target
+    setLanguage({ field, code })
   }
 
   const sProps = {

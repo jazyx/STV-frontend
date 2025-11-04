@@ -39,11 +39,14 @@ export const Watch = () => {
     controlSize
   } = useContext(FilmContext)
   const { aspect, longestLine, videoId } = film
+  const navigate = useNavigate()
 
 
-  if (!videoId) {
-    // The user requested this route from the browser address bar
-    useNavigate()("/", { replate: true })
+  const returnToChoose = () => {
+    if (!videoId) {
+      // The user requested this route from the browser address bar
+      navigate("/", { replate: true })
+    }
   }
 
 
@@ -176,6 +179,9 @@ export const Watch = () => {
   useEffect(() => {
     setYouTubeProps(props)
   }, [props.opts.width])
+
+
+  useEffect(returnToChoose, [])
 
 
   return <Player layout={layout} />

@@ -3,16 +3,32 @@
  */
 
 
-import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FullScreen } from './FullScreen'
+import { Contextual } from '../../components/Contextual'
 
 
 export const Controls = () => {
+  const navigate = useNavigate()
+
+
+  const goChoose = () => {
+    navigate("/")
+  }
+
   
   return (
     <div className="controls">
       <FullScreen />
-      <div />
+      <Contextual field="subtitles" />
+      <Contextual field="transcript" />
+      <button
+        type="button"
+        className="choose"
+        onClick={goChoose}
+      >
+        <img src="./icons/choose.webp" alt="Choose" />
+      </button>
     </div>
   )
 }

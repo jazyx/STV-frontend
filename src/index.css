@@ -17,7 +17,7 @@
   --light: #ddd;
   --mid: #888;
   --dark: #222;
-  --gap: 0.5em;
+  --gap: 8px;
   --space: 1.2em;
   --flag: 32px;
   --thumb: 320px; /* HARD-CODED height of all thumbnail images */
@@ -31,7 +31,8 @@
   --primary-border: #393;
   --primary-active: #030;
 
-  --controls-size: 48px;
+  --controls-size: 42px;
+  --dim: 0.5; /* opacity when inactive */
 
   color: var(--light);
   background-color: var(--dark);
@@ -47,6 +48,8 @@
   --pre-padpx: calc(var(--pre-pad) * 1px);
   --pre-width: 100px;
   --full-size: min(32px, calc(var(--video-height) * 0.1px));
+
+  --settings-shift: calc(var(--controls-size) * -1.1);
 }
 
 body {
@@ -59,25 +62,25 @@ body {
   align-items: center;
 }
 
-/* body:has(.portrait) {
-  background-color: #900;
+body:has(.portrait) {
+  background-color: #200;
 }
 
 body:has(.squarish) {
-  background-color: #990;
+  background-color: #020;
 }
 
 body:has(.landscape) {
-  background-color: #090;
+  background-color: #022;
 }
 
 body:has(.vista) {
-  background-color: #099;
+  background-color: #002;
 }
 
 body:has(.letterbox) {
-  background-color: #009;
-} */
+  background-color: #202;
+}
 
 #root {
   position: relative;
@@ -471,10 +474,46 @@ iframe {
     position: relative;
     background-color: #300;
 
-    & > div {
+    > * {
       width: var(--controls-size);
       height: var(--controls-size);
-      background-color: #6006;
+      border-radius: var(--gap);
+      padding: 0;
+      opacity: var(--dim);
+
+      &:hover {
+        opacity: 1;
+      }
+
+      img {
+        width: 100%;
+        border-radius: var(--gap);
+      }
+    }
+
+    & > div {
+      border-radius: var(--controls-size);
+      border: 1px solid white;
+      flex-shrink: 0;
+    }
+
+    & .settings {
+      position: relative;
+      width: 200px;
+      height: 100px;
+      background-color: var(--dark);
+      border: 1px solid white;
+      border-radius: var(--gap);
+    }
+
+    .full-screen {
+      &:hover path {
+        fill: #888;
+      }
+
+      &:active:hover path {
+        fill: #fff;
+      }
     }
   }
 
@@ -491,6 +530,10 @@ iframe {
         flex-direction: column;
         align-self: stretch;
         width: var(--controls-size);
+
+        & .settings {
+          transform: translate(-100%, -50%);
+        }
       }
     }
   }
@@ -569,29 +612,6 @@ iframe {
 
 /* FULL SCREEN // FULL SCREEN // FULL SCREEN // FULL SCREEN */
 
-.full-screen {
-  width: var(--controls-size);
-  height: var(--controls-size);
-  opacity: 0.25;
-
-  border-radius: var(--gap);
-
-  &:hover {
-    opacity: 1;
-
-    & path {
-      fill: #888;
-    }
-  }
-
-  &:active:hover path {
-    fill: #fff;
-  }
-
-  img {
-    width: 100%;
-  }
-}
 
 /* Hide collapse when not fullscreen */
 html:not(:-moz-full-screen) button.full-screen path.collapse {

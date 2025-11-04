@@ -22,6 +22,7 @@ export const Player = ({ layout }) => {
     setCurrentTime,
     jumpTo,
     jumpToTime,
+    film
   } = useContext(FilmContext)
 
   // youTube = {
@@ -37,6 +38,8 @@ export const Player = ({ layout }) => {
   // }
 
   const playerRef = useRef()
+
+  console.log("subtitles:", film.subtitles)
 
 
   // HACK which should prevent postMessage from being blocked
@@ -99,8 +102,9 @@ export const Player = ({ layout }) => {
 
 
   const onReady = ({ target }) => {
+    console.log("About to Pause; onReady called by:", target.videoTitle )
     playerRef.current = target;
-    target.pauseVideo()
+    // target.pauseVideo()
   }
 
 

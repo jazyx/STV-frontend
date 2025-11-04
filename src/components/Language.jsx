@@ -14,7 +14,7 @@
 
 import { useContext, useEffect } from 'react'
 import { useTranslation } from 'react-i18next';
-import { I18nContext } from '../../contexts'
+import { I18nContext } from '../contexts'
 
 
 export const Language = ({
@@ -35,7 +35,7 @@ export const Language = ({
   const {
     languages: languageData 
     //  { "en": {
-    //     "name": "American English",
+    //     "name": "English",
     //     "flag": "flags/en-US.png",
     //     "emoji": "🇺🇸"
     //   }, ... ]
@@ -82,27 +82,27 @@ export const Language = ({
   )
 
 
-  // Use VO for subtitles/transcript, if value unavailable or unset
-  const replaceUnavailableValueWithVO = () => {
-    const valueIsAvailable = value === ""
-      || !!languages.find(({ lang }) => {
-            return lang === value
-                || lang.replace(/-\w*/, "") === value
-                || lang === (value || "").replace(/-\w*/, "")
-          })
+  // // Use VO for subtitles/transcript, if value unavailable or unset
+  // const replaceUnavailableValueWithVO = () => {
+  //   const valueIsAvailable = value === ""
+  //     || !!languages.find(({ lang }) => {
+  //           return lang === value
+  //               || lang.replace(/-\w*/, "") === value
+  //               || lang === (value || "").replace(/-\w*/, "")
+  //         })
 
-    if (!valueIsAvailable) {
-      const dummyOption = {
-        target: {
-          name: field,
-          value: languages[0].lang
-        }
-      }
-      select(dummyOption)
-    }
-  }
+  //   if (!valueIsAvailable) {
+  //     const dummyOption = {
+  //       target: {
+  //         name: field,
+  //         value: languages[0].lang
+  //       }
+  //     }
+  //     select(dummyOption)
+  //   }
+  // }
 
-  useEffect(replaceUnavailableValueWithVO)
+  // useEffect(replaceUnavailableValueWithVO)
 
 
   return (

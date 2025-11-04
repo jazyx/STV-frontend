@@ -11,6 +11,9 @@ import { Transcript } from '../Transcript'
 import { Controls } from '../Controls'
 
 
+let renders = 0
+
+
 export const Portrait = ({
   $ref,
   youtube,
@@ -36,6 +39,9 @@ export const Portrait = ({
     ? "portrait"
     : "hidden"
 
+
+  
+  // console.log("++renders:", ++renders, ", ready:", ready, ", className:", className)
 
 
   //// YouTube needs to be hidden until ready is true,

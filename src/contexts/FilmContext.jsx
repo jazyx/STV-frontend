@@ -105,10 +105,10 @@ export const FilmProvider = ({ children }) => {
   }
 
 
-  const setLanguage = (field, code) => {
+  const setLanguage = payload => {
     dispatch({
       type: "SET_LANGUAGE",
-      payload: { field, code }
+      payload
     })
   }
 
@@ -133,18 +133,18 @@ export const FilmProvider = ({ children }) => {
   useEffect(getRandomSample, [])
 
 
-  const addSrt = (fileName, content) => {
+  const addSrt = (fileName, content, field ) => {
 
     dispatch({
       type: "ADD_SRT",
-      payload: { fileName, content }
+      payload: { fileName, content, field }
     })
     // This will cause FilmContext to be triggered again, and
     // the useEffect below will run.
   }
 
 
-  const startLoading = (filesToLoad) => {
+  const startLoading = (filesToLoad, field) => {
     dispatch({
       type: "FILES_NOW_LOADING",
       payload: filesToLoad
@@ -157,7 +157,7 @@ export const FilmProvider = ({ children }) => {
       const url = `${origin}${srt}`
       fetch(url)
         .then(response => response.text())
-        .then(content => addSrt(srt, content))
+        .then(content => addSrt(srt, content, field))
         .catch(error => console.log("SRT fetch error:", error))
     })
   }
@@ -193,6 +193,7 @@ export const FilmProvider = ({ children }) => {
 
     if (missing.size) {
       startLoading(Array.from(missing))
+
     } else {
       dispatch({
         type: "SET_TIMINGS"
@@ -205,10 +206,34 @@ export const FilmProvider = ({ children }) => {
    * Called by the Watch component
    * @param {*} payload 
    */
-  const setYouTubeProps = (payload) => {
+  const setYouTubeProps = payload => {
     // console.log("PROVIDER setYouTubeProps:", payload)
     dispatch ({
       type: "SET_YOUTUBE_PROPS",
+      payload
+    })
+  }
+
+
+  const changeLanguage = payload => {
+    // Check if the SRT file for this film in this language is
+    // already loaded
+    const { code, field } = payload
+    const language = film.languages.find( language => (
+      language.lang === code
+    ))
+
+    const file = language.file
+    if (loaded.indexOf(file) < 0) {
+      // The SRT file is not loaded yet. This may take a while.
+      // When it's done Reducer.addSrt() will adopt this language
+      // for the given field
+      return startLoading( [file], field )
+    }
+
+    // The SRT file is already available. Switch immediately.
+    dispatch({
+      type: "CHANGE_LANGUAGE",
       payload
     })
   }
@@ -249,6 +274,7 @@ export const FilmProvider = ({ children }) => {
 
         selectFilm,
         setLanguage,
+        changeLanguage,
 
         preload,
         setCurrentTime,
