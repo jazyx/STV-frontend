@@ -210,8 +210,9 @@ function addSrt(state, { fileName, content, field }) {
       // The video is already playing, and the viewer updated
       // the language for subtitles or transcript
       film[field] = language.lang
-      state.film = film
     }
+
+    state.film = film
 
     return structuredClone(film)
   })
@@ -248,7 +249,7 @@ function setTimings(state) {
   const longestLine = transcriptData.longestLine
     || (transcriptData.longestLine = getLongestLine(transTimings))
 
-  // console.log("setTimings longestLine:", longestLine)
+  console.log("setTimings longestLine:", longestLine)
 
   film.longestLine = longestLine
   film = structuredClone(film)

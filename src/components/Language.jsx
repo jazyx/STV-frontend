@@ -12,7 +12,7 @@
  */
 
 
-import { useContext, useEffect } from 'react'
+import { useContext } from 'react'
 import { useTranslation } from 'react-i18next';
 import { I18nContext } from '../contexts'
 
@@ -31,6 +31,7 @@ export const Language = ({
              // field and value.
 }) => {
   const { t } = useTranslation()
+
   
   const {
     languages: languageData 
@@ -80,29 +81,6 @@ export const Language = ({
       🚫 {t("off")}
     </option>
   )
-
-
-  // // Use VO for subtitles/transcript, if value unavailable or unset
-  // const replaceUnavailableValueWithVO = () => {
-  //   const valueIsAvailable = value === ""
-  //     || !!languages.find(({ lang }) => {
-  //           return lang === value
-  //               || lang.replace(/-\w*/, "") === value
-  //               || lang === (value || "").replace(/-\w*/, "")
-  //         })
-
-  //   if (!valueIsAvailable) {
-  //     const dummyOption = {
-  //       target: {
-  //         name: field,
-  //         value: languages[0].lang
-  //       }
-  //     }
-  //     select(dummyOption)
-  //   }
-  // }
-
-  // useEffect(replaceUnavailableValueWithVO)
 
 
   return (

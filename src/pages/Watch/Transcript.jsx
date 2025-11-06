@@ -14,10 +14,11 @@ export const Transcript = () => {
     videoTime,
     jumpTo 
   } = context
-  if (!subtitles || !subtitles.length ) { return }
-
 
   const currentRef = useRef()
+
+  // Wait until the useRef hook has been called
+  if (!subtitles || !subtitles.length ) { return }
 
 
   // Prepare the full transcript as <pre> elements

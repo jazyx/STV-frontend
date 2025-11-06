@@ -4,26 +4,30 @@
 
 
 import { useRef, useEffect, useContext } from 'react'
+import YouTube from 'react-youtube'
+
 import { FilmContext } from '../../contexts'
-import Layouts  from './Layouts'
-// {
-//   Loading,
-//   Letterbox,
-//   Wide,
-//   Landscape,
-//   Squarish,
-//   Portrait
-// }
+
+import { Loading } from './Loading'
+import { Subtitles } from './Subtitles'
+import { Transcript } from './Transcript'
+import { Controls } from '../../components/Controls'
 
 
-export const Player = ({ layout }) => {
+export const Player = (props) => {
   const {
     youtube,
     setCurrentTime,
     jumpTo,
     jumpToTime,
-    film
   } = useContext(FilmContext)
+  const {
+    isPortrait,
+    isSquarish,
+    isLandscape,
+    isVista,
+    isLetterbox
+  } = props
 
   // youTube = {
   //   videoId,
@@ -39,7 +43,18 @@ export const Player = ({ layout }) => {
 
   const playerRef = useRef()
 
-  console.log("subtitles:", film.subtitles)
+  // Create a className like "portrait" or null
+  const className = (
+    Object.entries(props).find(
+      ([ key, value ]) => (value === true)
+    ) || [ "" ] // [ "isXxxxxx", true ] || [ "" ]
+  )
+  .shift()       //  "isXxxxxx" || ""
+  .substring(2)  //    "Xxxxxx" || ""
+  .toLowerCase() //    "xxxxxx" || ""
+  || null        //    "xxxxxx" || null
+
+  // console.log("className:", className)
 
 
   // HACK which should prevent postMessage from being blocked
@@ -125,17 +140,64 @@ export const Player = ({ layout }) => {
   useEffect(seek, [jumpToTime])
 
 
-  const Layout = Layouts[layout]
 
+  // return (
+  //   <Layout
+  //     youtube={youtube}
+  //     $ref={playerRef}
+  //     ready={!!playerRef.current}
+  //     id="youtube-player"   // for iframe
+  //     onReady={onReady}
+  //     onStateChange={onStateChange}
+  //   />
+  // )
 
   return (
-    <Layout
-      youtube={youtube}
-      $ref={playerRef}
-      ready={!!playerRef.current}
-      id="youtube-player"   // for iframe
-      onReady={onReady}
-      onStateChange={onStateChange}
-    />
+    <>
+      { !playerRef.current && <Loading /> }
+
+      <div
+        id="video"
+        className={className}
+      >
+        <div className="left">
+          { isLandscape && <Controls /> }
+
+          <div className="film-wrapper">
+            <YouTube
+              {...youtube}
+              ref={playerRef}
+              id="youtube-player"   // for iframe
+              onReady={onReady}
+              onStateChange={onStateChange}
+            />
+            <Subtitles />
+          </div>
+
+          { (isPortrait || isSquarish) && (
+            <div className="controls-wrapper">
+              <Transcript />
+              { isPortrait && <Controls /> }
+            </div>
+          )}
+
+          { isLandscape && ( <div className="spacer" /> )}
+        </div>
+
+        { (isLandscape || isVista || isLetterbox) && (
+            <div className="middle">
+            { isVista && <Controls />}
+              <Transcript />
+            </div>
+          )
+        }
+
+        { (isSquarish || isLetterbox) && (
+            <div className="right">
+              <Controls />
+            </div>
+          ) }
+      </div>
+    </>
   )
 }

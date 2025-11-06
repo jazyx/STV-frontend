@@ -5,7 +5,7 @@
 
 import { useNavigate } from 'react-router-dom'
 import { FullScreen } from './FullScreen'
-import { Contextual } from '../../components/Contextual'
+import { Contextual } from './Contextual'
 
 
 export const Controls = () => {
@@ -27,7 +27,7 @@ export const Controls = () => {
         className="choose"
         onClick={goChoose}
       >
-        <img src="./icons/choose.webp" alt="Choose" />
+        <img src="./icons/choice.svg" alt="Choose" />
       </button>
     </div>
   )

@@ -31,11 +31,7 @@
   --primary-border: #393;
   --primary-active: #030;
 
-  --controls-size: 42px;
-  --dim: 0.5; /* opacity when inactive */
-
-  color: var(--light);
-  background-color: var(--dark);
+  --dim: 0.75; /* opacity when inactive */
 
   /* Properties that will be set by JavaScript */
   --video-height: 100;
@@ -49,7 +45,21 @@
   --pre-width: 100px;
   --full-size: min(32px, calc(var(--video-height) * 0.1px));
 
-  --settings-shift: calc(var(--controls-size) * -1.1);
+  --controls-size: 42px;
+  --ctrl-img-width: calc(var(--controls-size) * 0.8);
+  --ctrl-img-pad: calc(
+    (var(--controls-size) - var(--ctrl-img-width)) / 2
+  );
+  --settings-width: 200px;
+  --settings-height: 100px;
+  --open-size: calc(
+    var(--controls-size) - var(--ctrl-img-pad)
+  );
+  --settings-shift: calc(
+    var(--open-size) - 1px
+  );
+  --open-color: #000;
+  --shadow: 3px 3px 8px #000;
 }
 
 body {
@@ -60,6 +70,9 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+
+  color: var(--light);
+  background-color: var(--dark);
 }
 
 body:has(.portrait) {
@@ -155,7 +168,6 @@ iframe {
 }
 
 #choose {
-
   & .catalog {
     height: 100vh;
     overflow-y: auto;
@@ -414,6 +426,7 @@ iframe {
 
 #video {
   display: flex;
+  overflow: hidden;
 
   &.hidden {
     width: 0;
@@ -455,13 +468,14 @@ iframe {
   & .transcript {
     overflow-x: hidden;
     overflow-y: auto;
-      width: var(--transcript-width);
-      height: var(--transcript-height);
-      font-size: var(--transcript-size);
+    width: var(--transcript-width);
+    height: var(--transcript-height);
+    font-size: var(--transcript-size);
 
     pre {
       width: 100%;
 
+      /* Highlight the subtitle now showing */
       &.current {
         background-color: #ff03;
       }
@@ -474,41 +488,80 @@ iframe {
     position: relative;
     background-color: #300;
 
-    > * {
+    div[class$=-settings] {
+      position: relative;
+      width: var(--controls-size);
+
+      & > button {
+        position: absolute;
+        right: 0;
+        z-index: 2;
+      }
+
+      &:has(.settings) button{
+        opacity: 1;
+        background-color: var(--dark);
+        border-bottom: none;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+    }
+
+    /* Full-Screen, Subtitles and Transcript Controls and Choose */
+    > button,
+    > div > button {
+      position: relative;
       width: var(--controls-size);
       height: var(--controls-size);
+      background-color: transparent;
+      border: 1px solid white;
       border-radius: var(--gap);
+      flex-shrink: 0;
       padding: 0;
       opacity: var(--dim);
+      z-index: 2;
 
       &:hover {
         opacity: 1;
+
+        &:active {
+          background-color: #000;
+        }
       }
 
-      img {
-        width: 100%;
+      img,
+      svg {
+        width: 80%;
         border-radius: var(--gap);
       }
     }
 
-    & > div {
-      border-radius: var(--controls-size);
-      border: 1px solid white;
-      flex-shrink: 0;
-    }
-
     & .settings {
-      position: relative;
-      width: 200px;
+      position: absolute;
+      top: var(--controls-size);
+      width: var(--settings-width);
       height: 100px;
       background-color: var(--dark);
       border: 1px solid white;
       border-radius: var(--gap);
+      cursor: pointer;
+      opacity: 1;
+      box-shadow: 5px 5px 5px #0008;
+      z-index:
+      1;
     }
 
     .full-screen {
+      background-color: transparent;
+      border: 1px outset white;
+
+
+      & path {
+        fill: #ddd;
+      }
+
       &:hover path {
-        fill: #888;
+        fill: #eee;
       }
 
       &:active:hover path {
@@ -518,94 +571,43 @@ iframe {
   }
 
   &.portrait {
-    flex-direction: column;
-
     & .controls-wrapper {
       display: flex;
-      justify-content: stretch;
-      position: relative;
-      height: var(--transcript-height);
+      justify-content: space-between;
 
       & .controls {
         flex-direction: column;
-        align-self: stretch;
-        width: var(--controls-size);
-
-        & .settings {
-          transform: translate(-100%, -50%);
-        }
       }
     }
   }
 
-  &.squarish {
-    width: 100vw;
-    justify-content: center;
-
-    & .viewer-wrapper {
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      height: 100vh;
-    }
-
+  &.squarish,
+  &.letterbox {
     & .controls {
+      height: 100vh;
       flex-direction: column;
-      width: var(--controls-size);
     }
   }
 
   &.landscape {
-    width: 100vw;
-    justify-content: center;
-
-    & .viewer-wrapper {
+    & .left {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      position: relative;
-      height: 100vh;
-
-      & .controls {
-        height: var(--controls-size);
-
-        & .full-screen {
-          order: 2;
-        }
-      }
     }
   }
 
-  &.vista {
-    width: 100vw;
-    justify-content: center;
-    align-items: center;
-
-    & .controls-wrapper {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      height: 100vh;
-
-      & .controls {
-        height: var(--controls-size);
-
-        & .full-screen {
-          order: 2;
-        }
-      }
-    }
-  }
-
+  &.portrait,
+  &.squarish,
   &.letterbox {
-    width: 100vw;
-    justify-content: center;
-
-    & .controls {
-      flex-direction: column;
-      width: var(--controls-size);
+    .settings {
+      /* position: relative; */
+      transform: translate( -100%, -70%);
     }
+  }
+  &.landscape .settings,
+  &.vista .settings {
+    /* transform: translate( -66%, -2px ); */
   }
 }
 

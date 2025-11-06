@@ -4,7 +4,7 @@
 
 
 
-import { Throbber } from '../../../components/Throbber'
+import { Throbber } from '../../components/Throbber'
 
 
 export const Loading = () => {

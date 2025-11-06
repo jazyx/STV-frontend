@@ -6,7 +6,7 @@
  * Choose which layout to use for the Player;
  * = Use Loading until the requested SRT files are available
  * = Use window width and height, and longestLine of transcript
- *   to determine which of the other layouts to use.
+ *   to determine which of the other layout to use.
  */
 
 
@@ -49,6 +49,14 @@ export const Watch = () => {
     }
   }
 
+  const layout = {
+    // Assume that the SRTs are still loading; all layouts false
+    isPortrait:  false,
+    isSquarish:  false,
+    isLandscape: false,
+    isVista:     false,
+    isLetterbox: false
+  }
 
   const opts = {
     playerVars: {
@@ -62,8 +70,6 @@ export const Watch = () => {
     opts
   }
 
-  // Assume that the SRTs are still loading
-  let layout = "Loading"
 
   let transcriptHeight = height
 
@@ -120,12 +126,12 @@ export const Watch = () => {
       if ( width - topWidth < controlSize) {
         // The video is (almost) the full width of the window.
         // Place Controls vertically to the right of the transcript
-        layout = "Portrait"
+        layout.isPortrait = true
         transcriptWidth = topWidth - controlSize
 
       } else {
         // Place the Controls in the gap down the right side
-        layout = "Squarish"
+        layout.isSquarish = true
         transcriptWidth = topWidth
       }
 
@@ -139,16 +145,16 @@ export const Watch = () => {
 
       if (controlSize < widthLeft) {
         // There's room for Contols to the right of the transcript
-        layout = "Letterbox"
+        layout.isLetterbox = true
 
       } else if (height - opts.height < controlSize) {
-          // The video is (almost) the full height of the window.
-          // Place Controls horizontally above the transcript
-          layout = "Vista"
+        // The video is (almost) the full height of the window.
+        // Place Controls horizontally above the transcript
+        layout.isVista = true
 
       } else  {
         // Place the Controls in the space above the video
-        layout = "Landscape"
+        layout.isLandscape = true
       }
     }
 
@@ -184,5 +190,5 @@ export const Watch = () => {
   useEffect(returnToChoose, [])
 
 
-  return <Player layout={layout} />
+  return <Player {...layout} />
 }

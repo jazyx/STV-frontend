@@ -223,8 +223,8 @@ export const FilmProvider = ({ children }) => {
       language.lang === code
     ))
 
-    const file = language.file
-    if (loaded.indexOf(file) < 0) {
+    const file = language?.file
+    if (file && loaded.indexOf(file) < 0) {
       // The SRT file is not loaded yet. This may take a while.
       // When it's done Reducer.addSrt() will adopt this language
       // for the given field

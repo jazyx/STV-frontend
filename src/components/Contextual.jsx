@@ -19,10 +19,14 @@ export const Contextual = ({ field }) => {
   const [ closed, setClosed ] = useState(true)
   const {
     film,
-    subtitles,  // only one will
-    transcript, // be used
     changeLanguage
   } = useContext(FilmContext)
+
+  const {
+    subtitles,  // only one will
+    transcript, // be used
+  } = film
+
 
   const className = closed ? field : `${field} settings`
 
@@ -48,12 +52,12 @@ export const Contextual = ({ field }) => {
     <div
       className={`${field}-settings`}
     >
-      <div
-        className="button"
+      <button
+        type="button"
         onClick={toggleOpen}
       >
-        {field}
-      </div>
+        <img src={`/icons/${field}.svg`} alt={field} />
+      </button>
       { !closed && (
         <div
           className="settings"
