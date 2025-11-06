@@ -17,9 +17,6 @@ export const Transcript = () => {
 
   const currentRef = useRef()
 
-  // Wait until the useRef hook has been called
-  if (!subtitles || !subtitles.length ) { return }
-
 
   // Prepare the full transcript as <pre> elements
   const lines = subtitles.map(({ start, end, html }) => {
@@ -69,6 +66,9 @@ export const Transcript = () => {
 
 
   useEffect(scrollForCurrent, [currentRef.current])
+
+  // Wait until the useRef and useEffect hooks have been called
+  if (!subtitles || !subtitles.length ) { return }
 
 
   return (

@@ -45,7 +45,7 @@ export const Watch = () => {
   const returnToChoose = () => {
     if (!videoId) {
       // The user requested this route from the browser address bar
-      navigate("/", { replate: true })
+      navigate("/", { replace: true })
     }
   }
 

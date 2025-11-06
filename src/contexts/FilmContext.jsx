@@ -1,25 +1,29 @@
 /**
- * frontend/src/contexts/FilmContext.jsx
+ * /src/contexts/FilmContext.jsx
  *
  * Provides data managed by Reducer.jsx:
  *   films: [
  *     { _id: "672dd9c0997c26e21aedf777",
- *        height:    <integer>,
- *        width:     <integer>,
- *        aspect:    <width / height>,
- *        languages: [ {
- *           blurb:  <localized string>
- *           file:   <path to srt file>
- *           lang:   <co-DE>
- *           name:  [<optional localized title>]
- *           offset: <integer>}
+ *        height:         <integer>,
+ *        width:          <integer>,
+ *        aspect:         <width / height>,
+ *        languages:      [ {
+ *           blurb:       <localized string>
+ *           file:        <path to srt file>
+ *           lang:        <co-DE>
+ *           name:  [     <optional localized title>]
+ *           offset:      <integer>}
  *           subtitles: [ { start, end, html }, {...} ]
+ *           longestLine: <undefined | single line string
  *         }, {…} ]
- *        thumbnail: <path to image>,
- *        title:     <VO title>,
- *        videoId:   <YouTube ID>,
- *        vo:        <co-DE>,
- *        year:      <integer>
+ *        thumbnail:   <path to image>,
+ *        title:       <VO title>,
+ *        videoId:     <YouTube ID>,
+ *        vo:          <co-DE>,
+ *        year:        <integer>,
+ *        subtitles:   <co-DE>,
+ *        transcript:  <co-DE>
+ *        longestLine: <longestLine from language for transcript>
  *      }
  *   ],
  *   subtitles: <string for selected film in current language>,
@@ -134,7 +138,6 @@ export const FilmProvider = ({ children }) => {
 
 
   const addSrt = (fileName, content, field ) => {
-
     dispatch({
       type: "ADD_SRT",
       payload: { fileName, content, field }
@@ -152,8 +155,6 @@ export const FilmProvider = ({ children }) => {
 
     filesToLoad.forEach(srt => {
       // Add this SRT to the list of files being fetched
-      // console.log("fetching:", srt);
-
       const url = `${origin}${srt}`
       fetch(url)
         .then(response => response.text())
@@ -204,10 +205,9 @@ export const FilmProvider = ({ children }) => {
 
   /**
    * Called by the Watch component
-   * @param {*} payload 
+   * @param {*} payload
    */
   const setYouTubeProps = payload => {
-    // console.log("PROVIDER setYouTubeProps:", payload)
     dispatch ({
       type: "SET_YOUTUBE_PROPS",
       payload

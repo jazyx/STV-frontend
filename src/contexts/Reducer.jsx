@@ -204,7 +204,6 @@ function addSrt(state, { fileName, content, field }) {
     const subtitles = convertToSubtitles(content, offset)
     language.subtitles = subtitles
     language.longestLine = getLongestLine(subtitles)
-    // console.log("film.longestLine:", film.longestLine)
 
     if (field) {
       // The video is already playing, and the viewer updated
@@ -222,14 +221,14 @@ function addSrt(state, { fileName, content, field }) {
   if (!loading.length) {
     // The video is ready to play with its text decorations
     return setTimings(newState)
-  }
+  }  
 
   return newState
 }
 
 
 function setTimings(state) {
-  let { film } = state
+  let { film, films, videoId } = state
   const { subtitles, transcript, languages } = film
 
   // Set state.subTimings to the object associated with the
@@ -249,12 +248,16 @@ function setTimings(state) {
   const longestLine = transcriptData.longestLine
     || (transcriptData.longestLine = getLongestLine(transTimings))
 
-  console.log("setTimings longestLine:", longestLine)
-
   film.longestLine = longestLine
-  film = structuredClone(film)
 
-  return {...state, film, subTimings, transTimings }
+  // Insert the updated film in films
+  films = films.map( otherFilm => (
+    (otherFilm.videoId === videoId)
+      ? structuredClone(film)
+      : otherFilm
+  ))
+
+  return { ...state, film, films, subTimings, transTimings }
 }
 
 

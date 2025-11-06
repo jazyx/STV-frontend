@@ -75,7 +75,7 @@ body {
   background-color: var(--dark);
 }
 
-body:has(.portrait) {
+/* body:has(.portrait) {
   background-color: #200;
 }
 
@@ -93,7 +93,7 @@ body:has(.vista) {
 
 body:has(.letterbox) {
   background-color: #202;
-}
+} */
 
 #root {
   position: relative;
@@ -279,7 +279,7 @@ iframe {
 
     &.disabled {
       pointer-events: none;
-      opacity: 0.5;
+      opacity: var(--dim);
     }
   }
 
@@ -483,78 +483,141 @@ iframe {
   }
 
   & .controls {
+    position: relative;
     display: flex;
     justify-content: space-between;
-    position: relative;
-    background-color: #300;
+    /* background-color: #300; */
 
-    div[class$=-settings] {
-      position: relative;
-      width: var(--controls-size);
-
-      & > button {
-        position: absolute;
-        right: 0;
-        z-index: 2;
-      }
-
-      &:has(.settings) button{
-        opacity: 1;
-        background-color: var(--dark);
-        border-bottom: none;
-        border-bottom-left-radius: 0;
-        border-bottom-right-radius: 0;
-      }
-    }
-
-    /* Full-Screen, Subtitles and Transcript Controls and Choose */
-    > button,
-    > div > button {
+    & > button,
+    & > div {
       position: relative;
       width: var(--controls-size);
       height: var(--controls-size);
-      background-color: transparent;
-      border: 1px solid white;
+      opacity: 0.5;
+
+      &:hover,
+      &:active,
+      &:has(.settings) {
+        opacity: 1
+      }
+    }
+
+    & button {
+      position: relative;
+      width: var(--controls-size);
+      height: var(--controls-size);
+      border: 1px outset white;
       border-radius: var(--gap);
-      flex-shrink: 0;
       padding: 0;
-      opacity: var(--dim);
       z-index: 2;
 
-      &:hover {
-        opacity: 1;
+      &:active {
+        background-color: #000;
+      }
+
+      img,
+      svg {
+        position: absolute;
+        top: var(--ctrl-img-pad);
+        right: var(--ctrl-img-pad);
+        width: var(--ctrl-img-width);
+      }
+    }
+
+    & div[class$=-settings] {
+      position: relative;
+      box-sizing:content-box;
+
+      & button {
+        position: absolute;
+        width: var(--controls-size);
+        height: var(--controls-size);
+        border: 1px outset white;
+        border-radius: var(--gap);
+        padding: 0;
+        z-index: 2;
 
         &:active {
           background-color: #000;
         }
       }
 
-      img,
-      svg {
-        width: 80%;
-        border-radius: var(--gap);
+      &:has(.settings) {
+        z-index: 2;
+        box-shadow: var(--shadow);
+
+        & button {
+          position: relative;
+          height: var(--open-size);
+          border-bottom-left-radius: 0;
+          border-bottom-right-radius: 0;
+          border-bottom-color: transparent;
+          background-color: var(--open-color);
+          border-style: inset;
+        }
       }
     }
 
-    & .settings {
+    .settings {
       position: absolute;
-      top: var(--controls-size);
+      right: 0;
+      top: var(--settings-shift);
       width: var(--settings-width);
-      height: 100px;
-      background-color: var(--dark);
-      border: 1px solid white;
+      height: var(--settings-height);
+      border: 1px inset white;
       border-radius: var(--gap);
-      cursor: pointer;
-      opacity: 1;
-      box-shadow: 5px 5px 5px #0008;
-      z-index:
-      1;
+      border-top-right-radius: 0;
+      background-color: var(--open-color);
+      box-shadow: var(--shadow);
+      padding: var(--gap);
+
+      label span {
+        display: inline-block;
+        width: 5em;
+      }
+    }
+
+    &.vertical {
+      height: 100vh;
+      width: var(--controls-size);
+      right: 0;
+      left: auto;
+      flex-direction: column;
+      border-left: 1px solid #222;
+
+      & div[class$=-settings] {
+        position: relative;
+
+        &:has(.settings) button {
+          left: var(--ctrl-img-pad);
+          width: var(--open-size);
+          height: var(--controls-size);
+          border-top-left-radius: 0;
+          border-bottom-left-radius: 0;
+          border-bottom-right-radius: var(--gap);
+          border-bottom-color: white;
+          border-left-color: transparent;
+        }
+      }
+
+      .settings {
+        position: absolute;
+        top: auto;
+        right: var(--settings-shift);
+        bottom: 0;
+        width: var(--settings-width);
+        height: var(--settings-height);
+        border: 1px inset white;
+        border-radius: var(--gap);
+        border-bottom-right-radius: 0;
+        background-color: var(--open-color);
+        box-shadow: var(--shadow);
+      }
     }
 
     .full-screen {
-      background-color: transparent;
+      /* background-color: transparent; */
       border: 1px outset white;
-
 
       & path {
         fill: #ddd;
@@ -600,14 +663,36 @@ iframe {
   &.portrait,
   &.squarish,
   &.letterbox {
-    .settings {
-      /* position: relative; */
-      transform: translate( -100%, -70%);
+    .controls {
+      & div[class$=-settings] {
+        position: relative;
+
+        &:has(.settings) button {
+          left: var(--ctrl-img-pad);
+          width: var(--open-size);
+          height: var(--controls-size);
+          border-top-left-radius: 0;
+          border-bottom-left-radius: 0;
+          border-bottom-right-radius: var(--gap);
+          border-bottom-color: white;
+          border-left-color: transparent;
+        }
+      }
+
+      .settings {
+        position: absolute;
+        top: auto;
+        right: var(--settings-shift);
+        bottom: 0;
+        width: var(--settings-width);
+        height: var(--settings-height);
+        border: 1px inset white;
+        border-radius: var(--gap);
+        border-bottom-right-radius: 0;
+        background-color: var(--open-color);
+        box-shadow: var(--shadow);
+      }
     }
-  }
-  &.landscape .settings,
-  &.vista .settings {
-    /* transform: translate( -66%, -2px ); */
   }
 }
 
