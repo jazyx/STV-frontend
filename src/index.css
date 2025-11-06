@@ -569,12 +569,12 @@ iframe {
       }
     }
 
-    .settings {
+    & .settings {
       position: absolute;
       right: 0;
       top: var(--settings-shift);
       width: var(--settings-width);
-      height: var(--settings-height);
+      /* height: var(--settings-height); */
       border: 1px inset white;
       border-radius: var(--gap);
       border-top-right-radius: 0;
@@ -586,48 +586,22 @@ iframe {
         display: inline-block;
         width: 5em;
       }
-    }
 
-    &.vertical {
-      height: 100vh;
-      width: var(--controls-size);
-      right: 0;
-      left: auto;
-      flex-direction: column;
-      border-left: 1px solid #222;
-
-      & div[class$=-settings] {
-        position: relative;
-
-        &:has(.settings) button {
-          left: var(--ctrl-img-pad);
-          width: var(--open-size);
-          height: var(--controls-size);
-          border-top-left-radius: 0;
-          border-bottom-left-radius: 0;
-          border-bottom-right-radius: var(--gap);
-          border-bottom-color: white;
-          border-left-color: transparent;
-        }
+      & .timing,
+      & .transient,
+      input {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
       }
 
-      .settings {
-        position: absolute;
-        top: auto;
-        right: var(--settings-shift);
-        bottom: 0;
-        width: var(--settings-width);
-        height: var(--settings-height);
-        border: 1px inset white;
-        border-radius: var(--gap);
-        border-bottom-right-radius: 0;
-        background-color: var(--open-color);
-        box-shadow: var(--shadow);
+      & .transient {
+        justify-content: center;
+        font-size: small;
       }
     }
 
     .full-screen {
-      /* background-color: transparent; */
       border: 1px outset white;
 
       & path {
@@ -696,7 +670,7 @@ iframe {
         right: var(--settings-shift);
         bottom: 0;
         width: var(--settings-width);
-        height: var(--settings-height);
+        /* height: var(--settings-height); */
         border: 1px inset white;
         border-radius: var(--gap);
         border-bottom-right-radius: 0;

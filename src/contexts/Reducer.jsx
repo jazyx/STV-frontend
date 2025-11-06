@@ -72,13 +72,16 @@ const reducer = (state, action) => {
 
 function setFilms( state, films ) {
   // Set default language for subtitles and transcript to VO
-  films = films.filter( film => !film.in_progress )
+  // films = films.filter( film => !film.in_progress ) // 
   films.forEach( film => {
-    const { vo } = film
+    const { vo, languages } = film
     film.subtitles = vo
     film.transcript = vo
-    film.tweak = 0
 
+    languages.forEach( language => {
+      language.tweak = [ 0, 0 ] // [ stable, transient ] 
+    })
+    
     film.languages.sort(byVO)
 
     function byVO(langA, langB) {
@@ -250,12 +253,8 @@ function setTimings(state) {
 
   film.longestLine = longestLine
 
-  // Insert the updated film in films
-  films = films.map( otherFilm => (
-    (otherFilm.videoId === videoId)
-      ? structuredClone(film)
-      : otherFilm
-  ))
+  // Update films with the latest version of film
+  films = syncFilms(films, film)
 
   return { ...state, film, films, subTimings, transTimings }
 }
@@ -270,11 +269,33 @@ function changeLanguage(state, payload ) { // { field, code }
 }
 
 
-function setTweak(state, tweak ) {
+function setTweak( state, tweak ) {
+  console.log("reducer tweak:", tweak)
   const { film } = state
-  film.tweak = tweak
+  const { languages } = film
+  const language = languages.find( language => (
+    language.lang === film.subtitles
+  ))
+  
+  language.tweak = tweak // [ stable, transient ]
 
-  return {...state}
+  // Ensure call is idempotent
+  film.languages = structuredClone(languages)
+  const films = syncFilms( state.films, film )
+
+  return { ...state, films, film }
+}
+
+
+const syncFilms = (films, film) => {
+  const { videoId } = film
+
+  // Insert the updated film in films
+  return films.map( otherFilm => (
+    (otherFilm.videoId === videoId)
+      ? structuredClone(film)
+      : otherFilm
+  ))
 }
 
 

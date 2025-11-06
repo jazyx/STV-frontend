@@ -8,13 +8,14 @@
  *        width:          <integer>,
  *        aspect:         <width / height>,
  *        languages:      [ {
- *           blurb:       <localized string>
- *           file:        <path to srt file>
- *           lang:        <co-DE>
- *           name:  [     <optional localized title>]
- *           offset:      <integer>}
+ *           blurb:       <localized paragraph>,
+ *           file:        <path to srt file>,
+ *           lang:        <co-DE>,
+ *           longestLine: <undefined | single line string>,
+ *           name:      [ <optional localized title> ],
+ *           offset:      <integer milliseconds>,
+ *           tweak:     [ <stable milliseconds>, <transient> ]
  *           subtitles: [ { start, end, html }, {...} ]
- *           longestLine: <undefined | single line string
  *         }, {…} ]
  *        thumbnail:   <path to image>,
  *        title:       <VO title>,
@@ -239,6 +240,14 @@ export const FilmProvider = ({ children }) => {
   }
 
 
+  const setTweak = payload => {
+    dispatch({
+      type: "SET_TWEAK",
+      payload
+    })
+  }
+
+
   const setCurrentTime = (seconds) => {
     const milliseconds = parseInt(seconds * 1000, 10)
     setVideoTime(milliseconds)
@@ -279,7 +288,8 @@ export const FilmProvider = ({ children }) => {
         preload,
         setCurrentTime,
         jumpTo,
-        setYouTubeProps
+        setYouTubeProps,
+        setTweak
       }}
     >
       {children}

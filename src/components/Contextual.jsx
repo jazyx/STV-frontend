@@ -13,6 +13,7 @@
 import { useState, useContext } from 'react'
 import { FilmContext } from '../contexts'
 import { Language } from './Language'
+import { TweakTiming } from './TweakTiming'
 
 
 export const Contextual = ({ field }) => {
@@ -64,6 +65,7 @@ export const Contextual = ({ field }) => {
           className="settings"
         >
           <Language {...props} />
+          {( field === "subtitles" ) && <TweakTiming /> }
         </div>
       )}
     </div>
