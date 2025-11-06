@@ -86,9 +86,11 @@ export const Card = (props) => {
       }]
     : [ "card", {} ]
 
-  const blurb = languages.find( language => (
+  const languageData = languages.find( language => (
     language.lang === ( subtitles || vo )
-  ))?.blurb || ""
+  ))
+  const blurb = languageData.blurb || ""
+  let name = (languageData.name || [title])[0]
 
 
   const select = () => {
@@ -114,7 +116,9 @@ export const Card = (props) => {
       onClick={select}
       style={style}
     >
-      <h1>{title}</h1>
+      <div className="title">
+        <h1>{name}</h1>
+      </div>
       <h3>{year}</h3>
       {display}
     </div>

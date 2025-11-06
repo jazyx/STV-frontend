@@ -117,9 +117,7 @@ export const Player = (props) => {
 
 
   const onReady = ({ target }) => {
-    console.log("About to Pause; onReady called by:", target.videoTitle )
     playerRef.current = target;
-    // target.pauseVideo()
   }
 
 

@@ -187,6 +187,17 @@ iframe {
       padding: 0 1em;
       cursor: pointer;
 
+      & .title {
+        height: 4em;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        & h1 {
+          line-height: 1em;
+        }
+      }
+
       &.selected {
         border: 1px inset #fff;
         background-color: #000;

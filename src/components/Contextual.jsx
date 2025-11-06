@@ -22,23 +22,24 @@ export const Contextual = ({ field }) => {
     changeLanguage
   } = useContext(FilmContext)
 
+
   const {
     subtitles,  // only one will
     transcript, // be used
   } = film
 
 
-  const className = closed ? field : `${field} settings`
-
-
   const toggleOpen = () => {
     setClosed(!closed)
   }
 
+
   const select = ({ target }) => {
     const { name: field, value: code } = target
     changeLanguage({ field, code })
+    toggleOpen()
   }
+
 
   const props = {
     field,
