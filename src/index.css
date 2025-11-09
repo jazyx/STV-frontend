@@ -50,7 +50,7 @@
   --ctrl-img-pad: calc(
     (var(--controls-size) - var(--ctrl-img-width)) / 2
   );
-  --settings-width: 200px;
+  --settings-width: 220px;
   --settings-height: 100px;
   --open-size: calc(
     var(--controls-size) - var(--ctrl-img-pad)
@@ -582,9 +582,13 @@ iframe {
       box-shadow: var(--shadow);
       padding: var(--gap);
 
-      label span {
-        display: inline-block;
-        width: 5em;
+      label {
+        display: flex;
+        justify-content: space-between;
+        span {
+          /* display: inline-block; */
+          width: 5em;
+        }
       }
 
       & .timing,

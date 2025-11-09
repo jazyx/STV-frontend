@@ -151,6 +151,7 @@ export const Watch = () => {
         // The video is (almost) the full height of the window.
         // Place Controls horizontally above the transcript
         layout.isVista = true
+        transcriptHeight -= controlSize
 
       } else  {
         // Place the Controls in the space above the video

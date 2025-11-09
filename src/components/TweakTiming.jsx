@@ -14,7 +14,7 @@
  */
 
 
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 import { FilmContext } from '../contexts'
 
 
@@ -36,6 +36,8 @@ const MILLISECOND_STEPS = [
 
 export const TweakTiming = (props) => {
   const { film, setTweak } = useContext(FilmContext)
+  const [ changed, setChanged ] = useState(false)
+
   const { subtitles, languages } = film
   const language = languages.find( language => (
     language.lang === subtitles
@@ -54,26 +56,33 @@ export const TweakTiming = (props) => {
   }
 
 
-  const treatInput = ({ target }) => {
-    if (tweak.indexOf("changed") < 0) {
-      const value = getValue(Number(target.value))
-      tweak[1] = value
-      console.log("input tweak:", tweak)
-      setTweak([ ...tweak ])
-
-    } else {
-      tweak.pop()
-    }
+  const startInput = () => {
+    setChanged(false)
   }
 
 
-  const treatChange = ({ target }) => {
+  const treatInput = ({ target }, finalInput) => {
+    if (changed) {
+      return 
+    }
+
     const value = getValue(Number(target.value))
-    tweak[0] += value
-    tweak[1] = 0
-    tweak.push("changed")
-    console.log("changed tweak:", tweak)
+
+    if (finalInput) {
+      tweak[0] += value
+      tweak[1] = 0
+
+    } else {
+      tweak[1] = value
+    }
+
     setTweak([ ...tweak ])
+  }
+
+
+  const treatChange = event => {
+    treatInput(event, true) // increment stable by transient 
+    setChanged(true)
   }
 
 
@@ -108,7 +117,6 @@ export const TweakTiming = (props) => {
   const value = getIndex(tweak[1])
   const transient = getSeconds(tweak[1])
 
-  console.log("tweak:", tweak, ", value:", value)
 
   return (
     <div>
@@ -128,6 +136,7 @@ export const TweakTiming = (props) => {
           value={value}
           min="-10"
           max="10"
+          onMouseDown={startInput}
           onInput={treatInput}
           onMouseUp={treatChange}
         />

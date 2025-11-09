@@ -11,16 +11,18 @@ export const Transcript = () => {
   const context = useContext(FilmContext)
   const {
     transTimings: subtitles,
+    transTweak: tweak,
     videoTime,
     jumpTo 
   } = context
 
   const currentRef = useRef()
 
+  const time = videoTime + tweak[0] + tweak[1]
 
   // Prepare the full transcript as <pre> elements
   const lines = subtitles.map(({ start, end, html }) => {
-    const current = start < videoTime && end > videoTime
+    const current = start < time && end > time
     const [ className, ref ] = (current)
       ? [ "current", currentRef ]
       : [ null, null ]

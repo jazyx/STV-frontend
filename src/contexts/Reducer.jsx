@@ -25,7 +25,9 @@ const initialState = {
   film: {},
   youtube: {},
   subTimings: [],
+  subTweak: [ 0, 0 ],
   transTimings: [],
+  transTweak: [ 0, 0 ],
   prePadding: 0,
   controlSize: 0
 }
@@ -72,16 +74,15 @@ const reducer = (state, action) => {
 
 function setFilms( state, films ) {
   // Set default language for subtitles and transcript to VO
-  // films = films.filter( film => !film.in_progress ) // 
   films.forEach( film => {
     const { vo, languages } = film
     film.subtitles = vo
     film.transcript = vo
 
     languages.forEach( language => {
-      language.tweak = [ 0, 0 ] // [ stable, transient ] 
+      language.tweak = [ 0, 0 ] // [ stable, transient ]
     })
-    
+
     film.languages.sort(byVO)
 
     function byVO(langA, langB) {
@@ -224,7 +225,7 @@ function addSrt(state, { fileName, content, field }) {
   if (!loading.length) {
     // The video is ready to play with its text decorations
     return setTimings(newState)
-  }  
+  }
 
   return newState
 }
@@ -236,10 +237,14 @@ function setTimings(state) {
 
   // Set state.subTimings to the object associated with the
   // subtitle language.
-  const subTimings = languages.find( language => (
+  const languageData = languages.find( language => (
       language.lang === subtitles
-    ))?.subtitles
-  || []
+    ))
+    
+  const {
+    subtitles: subTimings=[],
+    tweak: subTweak=[0, 0]
+  } = languageData
 
   // Set state.transTimings to the object associated with the
   // transcript language, and state.longestLine to the longest
@@ -247,7 +252,12 @@ function setTimings(state) {
   const transcriptData = languages.find( language => (
     language.lang === transcript
   )) || {}
-  const transTimings = transcriptData.subtitles || []
+
+  const { 
+    subtitles: transTimings=[],
+    tweak: transTweak=[0, 0]
+   } = transcriptData
+
   const longestLine = transcriptData.longestLine
     || (transcriptData.longestLine = getLongestLine(transTimings))
 
@@ -256,7 +266,17 @@ function setTimings(state) {
   // Update films with the latest version of film
   films = syncFilms(films, film)
 
-  return { ...state, film, films, subTimings, transTimings }
+  console.log("transTimings:", transTimings, ", transTweak:", transTweak)
+
+  return {
+    ...state,
+    film,
+    films,
+    subTimings,
+    subTweak,
+    transTimings,
+    transTweak
+  }
 }
 
 
@@ -270,20 +290,35 @@ function changeLanguage(state, payload ) { // { field, code }
 
 
 function setTweak( state, tweak ) {
+  tweak[2] = "setTweak"
   console.log("reducer tweak:", tweak)
-  const { film } = state
-  const { languages } = film
+
+  const { film, transTweak } = state
+
+  console.log("transTweak:", transTweak)
+  const { languages, subtitles, transcript } = film
   const language = languages.find( language => (
     language.lang === film.subtitles
   ))
-  
+
   language.tweak = tweak // [ stable, transient ]
+  console.log("language.tweak:", language.tweak)
 
   // Ensure call is idempotent
   film.languages = structuredClone(languages)
   const films = syncFilms( state.films, film )
 
-  return { ...state, films, film }
+  const subTweak = tweak
+  console.log("subTweak:", subTweak)
+  // Assume tweak is only applied to subTitles
+  if ( subtitles === transcript ) {
+    Object.assign(transTweak, subTweak)
+    console.log("transTweak2:", transTweak)
+  }
+
+
+
+  return { ...state, films, film, ...subTweak, ...transTweak }
 }
 
 

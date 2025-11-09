@@ -69,7 +69,9 @@ export const FilmProvider = ({ children }) => {
     film,
     youtube,
     subTimings,
+    subTweak,
     transTimings,
+    transTweak,
     prePadding,
     controlSize
   } = state
@@ -276,7 +278,9 @@ export const FilmProvider = ({ children }) => {
         youtube,
         videoTime,
         subTimings,
+        subTweak,
         transTimings,
+        transTweak,
         prePadding,
         controlSize,
         jumpToTime,
