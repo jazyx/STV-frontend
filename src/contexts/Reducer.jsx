@@ -204,8 +204,8 @@ function addSrt(state, { fileName, content, field }) {
 
     if (!language) { return film } // uncloned
 
-    const { offset } = language
-    const subtitles = convertToSubtitles(content, offset)
+    const { offset, speed } = language
+    const subtitles = convertToSubtitles(content, offset, speed)
     language.subtitles = subtitles
     language.longestLine = getLongestLine(subtitles)
 
@@ -266,7 +266,7 @@ function setTimings(state) {
   // Update films with the latest version of film
   films = syncFilms(films, film)
 
-  console.log("transTimings:", transTimings, ", transTweak:", transTweak)
+  // console.log("transTimings:", transTimings, ", transTweak:", transTweak)
 
   return {
     ...state,
@@ -291,29 +291,29 @@ function changeLanguage(state, payload ) { // { field, code }
 
 function setTweak( state, tweak ) {
   tweak[2] = "setTweak"
-  console.log("reducer tweak:", tweak)
+  // console.log("reducer tweak:", tweak)
 
   const { film, transTweak } = state
 
-  console.log("transTweak:", transTweak)
+  // console.log("transTweak:", transTweak)
   const { languages, subtitles, transcript } = film
   const language = languages.find( language => (
     language.lang === film.subtitles
   ))
 
   language.tweak = tweak // [ stable, transient ]
-  console.log("language.tweak:", language.tweak)
+  // console.log("language.tweak:", language.tweak)
 
   // Ensure call is idempotent
   film.languages = structuredClone(languages)
   const films = syncFilms( state.films, film )
 
   const subTweak = tweak
-  console.log("subTweak:", subTweak)
+  // console.log("subTweak:", subTweak)
   // Assume tweak is only applied to subTitles
   if ( subtitles === transcript ) {
     Object.assign(transTweak, subTweak)
-    console.log("transTweak2:", transTweak)
+    // console.log("transTweak2:", transTweak)
   }
 
 
@@ -337,7 +337,7 @@ const syncFilms = (films, film) => {
 
 // UTILITIES // UTILITIES // UTILITIES // UTILITIES // UTILITIES //
 
-function convertToSubtitles(text, offset=0) {
+function convertToSubtitles(text, offset=0, speed=1) {
   /*
   1080
   01:43:18,247 --> 01:43:21,512
@@ -371,17 +371,19 @@ function convertToSubtitles(text, offset=0) {
       text
     } = match.groups
 
-    const start = ((((
+    const start = (((((
       parseInt(startH, 10) * 60)
     + parseInt(startM, 10)) * 60)
     + parseInt(startS, 10)) * 1000
-    + parseInt(startMS, 10) - offset
+    + parseInt(startMS, 10) - offset)
+    * speed
 
-    const end = ((((
+    const end = (((((
       parseInt(endH, 10) * 60)
     + parseInt(endM, 10)) * 60)
     + parseInt(endS, 10)) * 1000
-    + parseInt(endMS, 10) - offset
+    + parseInt(endMS, 10) - offset)
+    * speed
 
     const html = { __html: DOMPurify.sanitize(
       text,

@@ -3,8 +3,10 @@
  */
 
 
-import { useContext } from 'react'
+import { useContext, useState } from 'react'
 import { FilmContext } from '../../contexts'
+
+import { msToHMS } from '../../utilities/msToHMS'
 
 
 export const Subtitles = () => {
@@ -13,6 +15,8 @@ export const Subtitles = () => {
     subTimings,
     subTweak: tweak
   } = useContext(FilmContext)
+  // const [ current, setCurrent ] = useState("")
+  
 
   if (!subTimings) { return }
 
@@ -23,7 +27,13 @@ export const Subtitles = () => {
   ))
   const subtitle = timings?.html
 
-  console.log("videoTime:",videoTime, ", currentTime:", time, subtitle)
+  // if (subtitle && current !== subtitle) {
+  //   setCurrent(subtitle)
+  //   const timeStamp = msToHMS(time) 
+  //   console.log("subtitle:", subtitle, timeStamp)
+  // }
+
+  // console.log("videoTime:",videoTime, ", currentTime:", time, subtitle)
 
   if (!subtitle) { return }
 
