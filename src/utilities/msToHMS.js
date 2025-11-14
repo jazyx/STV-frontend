@@ -17,10 +17,9 @@ export const msToHMS = ms => {
   if (HH < 10) { HH = "0"+HH }
   if (MM < 10) { MM = "0"+MM }
   if (SS < 10) { SS = "0"+SS }
-  if (!ms < 10) { 
+  if (!ms ) { 
     ms = "000"
-  } else 
-  if (ms < 10) { 
+  } else if (ms < 10) { 
     ms = "00"+ms
   } else if (ms < 100) {
     ms = "0"

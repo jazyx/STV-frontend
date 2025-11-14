@@ -11,6 +11,11 @@
  */
 
 
+let latestCut = 0
+
+
+import { msToHMS } from '../utilities/msToHMS'
+
 
 import DOMPurify from 'dompurify'
 import { getLongestLine } from '../utilities/textLength'
@@ -81,6 +86,7 @@ function setFilms( state, films ) {
 
     languages.forEach( language => {
       language.tweak = [ 0, 0 ] // [ stable, transient ]
+      language.subTitleSize = 16
     })
 
     film.languages.sort(byVO)
@@ -197,7 +203,7 @@ function addSrt(state, { fileName, content, field }) {
   // ... and add it to the appropriate language object
 
   films = films.map( film => {
-    const { languages } = film
+    const { languages, cuts } = film
     const language = languages.find( language => (
       language.file === fileName
     ))
@@ -205,7 +211,7 @@ function addSrt(state, { fileName, content, field }) {
     if (!language) { return film } // uncloned
 
     const { offset, speed } = language
-    const subtitles = convertToSubtitles(content, offset, speed)
+    const subtitles = createSubtitles(content, offset, speed, cuts)
     language.subtitles = subtitles
     language.longestLine = getLongestLine(subtitles)
 
@@ -240,11 +246,11 @@ function setTimings(state) {
   const languageData = languages.find( language => (
       language.lang === subtitles
     ))
-    
+  
   const {
     subtitles: subTimings=[],
     tweak: subTweak=[0, 0]
-  } = languageData
+  } = (languageData || {})
 
   // Set state.transTimings to the object associated with the
   // transcript language, and state.longestLine to the longest
@@ -337,8 +343,9 @@ const syncFilms = (films, film) => {
 
 // UTILITIES // UTILITIES // UTILITIES // UTILITIES // UTILITIES //
 
-function convertToSubtitles(text, offset=0, speed=1) {
-  /*
+function createSubtitles(text, offset=0, speed=1, cuts) {
+  /* text will be like:
+
   1080
   01:43:18,247 --> 01:43:21,512
   I don't know that I want to hear
@@ -371,19 +378,35 @@ function convertToSubtitles(text, offset=0, speed=1) {
       text
     } = match.groups
 
-    const start = (((((
+    let start = (((((
       parseInt(startH, 10) * 60)
     + parseInt(startM, 10)) * 60)
     + parseInt(startS, 10)) * 1000
     + parseInt(startMS, 10) - offset)
     * speed
 
-    const end = (((((
+    let end = (((((
       parseInt(endH, 10) * 60)
     + parseInt(endM, 10)) * 60)
     + parseInt(endS, 10)) * 1000
     + parseInt(endMS, 10) - offset)
     * speed
+
+    // console.log("start:", start, ", end:", end)
+
+    cuts.every(([ cutStart, cutDuration ]) => {
+      if (start > cutStart) {
+        start -= cutDuration
+        end   -= cutDuration
+
+        // if (latestCut < cutStart){
+        //   console.log("text:", text, msToHMS(start), ", latestCut:", latestCut, ", cutStart:", cutStart)
+        //   latestCut = cutStart
+        // }
+
+        return true
+      }
+    })
 
     const html = { __html: DOMPurify.sanitize(
       text,
@@ -391,6 +414,15 @@ function convertToSubtitles(text, offset=0, speed=1) {
     )}
     subtitles.push({ start, end, html })
   }
+
+  // const check = subtitles.map(({ start, html }) => {
+  //   const text = html.__html
+  //   const time = msToHMS(start - offset)
+  //   return `${time} ${text}`
+  // })
+
+  // console.log("check", JSON.stringify(check.slice(1437, 1461), null, '  '));
+  
 
   return subtitles
 }

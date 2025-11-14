@@ -250,6 +250,11 @@ export const FilmProvider = ({ children }) => {
   }
 
 
+  const setSubtitleSize = value => {
+    console.log("setSubtitleSize:", value)
+  }
+
+
   const setCurrentTime = (seconds) => {
     const milliseconds = parseInt(seconds * 1000, 10)
     setVideoTime(milliseconds)
@@ -293,7 +298,8 @@ export const FilmProvider = ({ children }) => {
         setCurrentTime,
         jumpTo,
         setYouTubeProps,
-        setTweak
+        setTweak,
+        setSubtitleSize
       }}
     >
       {children}

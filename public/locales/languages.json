@@ -4,8 +4,18 @@
     "flag": "flags/de.png",
     "emoji": "🇩🇪"
   },
-  "en": {
+  "en-GB": {
     "name": "English",
+    "flag": "flags/en-GB.png",
+    "emoji": "🇬🇧"
+  },
+  "en-SC": {
+    "name": "Scottish",
+    "flag": "flags/en-SC.png",
+    "emoji": "🏴󠁧󠁢󠁳󠁣󠁴󠁿"
+  },
+  "en": {
+    "name": "American",
     "flag": "flags/en-US.png",
     "emoji": "🇺🇸"
   },
