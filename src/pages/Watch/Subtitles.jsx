@@ -16,7 +16,7 @@ export const Subtitles = () => {
     subTweak: tweak
   } = useContext(FilmContext)
   const [ current, setCurrent ] = useState("")
-  
+
 
   if (!subTimings) { return }
 
@@ -29,11 +29,9 @@ export const Subtitles = () => {
 
   // if (subtitle && current !== subtitle.__html) {
   //   setCurrent(subtitle.__html)
-  //   const timeStamp = msToHMS(time) 
-  //   console.log("subtitle:", subtitle.__html, timeStamp)
+  //   const timeStamp = msToHMS(time)
+  //   console.log(subtitle.__html, timeStamp)
   // }
-
-  // console.log("videoTime:",videoTime, ", currentTime:", time, subtitle)
 
   if (!subtitle) { return }
 

@@ -246,7 +246,7 @@ function setTimings(state) {
   const languageData = languages.find( language => (
       language.lang === subtitles
     ))
-  
+
   const {
     subtitles: subTimings=[],
     tweak: subTweak=[0, 0]
@@ -259,7 +259,7 @@ function setTimings(state) {
     language.lang === transcript
   )) || {}
 
-  const { 
+  const {
     subtitles: transTimings=[],
     tweak: transTweak=[0, 0]
    } = transcriptData
@@ -422,7 +422,7 @@ function createSubtitles(text, offset=0, speed=1, cuts) {
   // })
 
   // console.log("check", JSON.stringify(check.slice(1437, 1461), null, '  '));
-  
+
 
   return subtitles
 }

@@ -33,18 +33,7 @@
 
   --dim: 0.75; /* opacity when inactive */
 
-  /* Properties that will be set by JavaScript */
-  --video-height: 100;
-  --video-width: 100;
-  --transcript-height: 100px;
-  --transcript-width: 100px;
-  --transcript-size: 10px;
-  --sub-size: 0.0225px;
-  --pre-pad: 10;
-  --pre-padpx: calc(var(--pre-pad) * 1px);
-  --pre-width: 100px;
-  --full-size: min(32px, calc(var(--video-height) * 0.1px));
-
+  --sub-bottom: 52px; /* above the YouTube control bar */
   --controls-size: 42px;
   --ctrl-img-width: calc(var(--controls-size) * 0.8);
   --ctrl-img-pad: calc(
@@ -60,6 +49,18 @@
   );
   --open-color: #000;
   --shadow: 3px 3px 8px #000;
+
+  /* Properties that will be set by JavaScript */
+  --video-height: 100;
+  --video-width: 100;
+  --transcript-height: 100px;
+  --transcript-width: 100px;
+  --transcript-size: 10px;
+  --sub-size: 0.0225px;
+  --pre-pad: 10;
+  --pre-padpx: calc(var(--pre-pad) * 1px);
+  --pre-width: 100px;
+  --full-size: min(32px, calc(var(--video-height) * 0.1px));
 }
 
 body {
@@ -452,26 +453,43 @@ iframe {
     white-space: pre-wrap;
     margin: 0;
     padding: 0.25em var(--pre-padpx);
+        
+    & span {
+      opacity: 0;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+    }
   }
 
   & .film-wrapper { /* Wraps iframe#youtube-player + .subtitles */
     position: relative;
 
-    .subtitles {
+    & .subtitles {
       position: absolute;
       left: 0;
-      bottom: 52px; /* above the YouTube control bar */
+      bottom: var(--sub-bottom); 
       width: 100%;
       display: flex;
       justify-content: center;
       font-size: calc(var(--video-width) * var(--sub-size));
 
-      pre {
+      & pre {
         color: #fff;
         background-color: #0006;
         width: fit-content;
         max-width: var(--video-width);
-        text-align: center;
+      }
+    }
+
+    .skipIntro {
+      position: absolute;
+      bottom: var(--sub-bottom);
+      right: 10px;
+      opacity: var(--dim);
+
+      &:hover {
+        opacity: 1;
       }
     }
   }

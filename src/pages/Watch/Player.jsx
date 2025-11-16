@@ -11,7 +11,8 @@ import { FilmContext } from '../../contexts'
 import { Loading } from './Loading'
 import { Subtitles } from './Subtitles'
 import { Transcript } from './Transcript'
-import { Controls } from '../../components/Controls'
+import { SkipIntro, Controls } from '../../components/'
+
 
 
 export const Player = (props) => {
@@ -170,6 +171,7 @@ export const Player = (props) => {
               onStateChange={onStateChange}
             />
             <Subtitles />
+            <SkipIntro />
           </div>
 
           { (isPortrait || isSquarish) && (

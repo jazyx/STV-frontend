@@ -270,6 +270,11 @@ export const FilmProvider = ({ children }) => {
   }
 
 
+  const skipIntro = () => {
+    jumpTo(film.intro || 1)
+  }
+
+
   return (
     <FilmContext.Provider
       value ={{
@@ -299,7 +304,8 @@ export const FilmProvider = ({ children }) => {
         jumpTo,
         setYouTubeProps,
         setTweak,
-        setSubtitleSize
+        setSubtitleSize,
+        skipIntro
       }}
     >
       {children}

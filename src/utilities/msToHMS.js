@@ -12,14 +12,14 @@ export const msToHMS = ms => {
 
   MM %= 60
   SS %= 60
-  ms %= 1000 
+  ms %= 1000
 
   if (HH < 10) { HH = "0"+HH }
   if (MM < 10) { MM = "0"+MM }
   if (SS < 10) { SS = "0"+SS }
-  if (!ms ) { 
+  if (!ms ) {
     ms = "000"
-  } else if (ms < 10) { 
+  } else if (ms < 10) {
     ms = "00"+ms
   } else if (ms < 100) {
     ms = "0"
@@ -35,9 +35,9 @@ export const hmsToMs = (string) => {
   if (!match) {
     return `${string} is not in HH:MM:SS,ddd format`
   }
-  
+
   let HH, MM, SS, ms, a
-  
+
   ([ , HH, MM, SS, ms ] = match);
   ([ HH, MM, SS, ms ] = [ HH, MM, SS, ms ].map( string => (
     Number(string)
