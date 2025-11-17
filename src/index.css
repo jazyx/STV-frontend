@@ -264,9 +264,15 @@ iframe {
             }
           }
 
-          & .watch {
+          & .selection{
             width: 100%;
             font-size: 1.2em;
+
+            & .buttons,
+            & button {
+              width: 100%;
+              font-size: inherit;
+            }
           }
         }
       }

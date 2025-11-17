@@ -22,7 +22,7 @@ export const msToHMS = ms => {
   } else if (ms < 10) {
     ms = "00"+ms
   } else if (ms < 100) {
-    ms = "0"
+    ms = "0"+ms
   }
 
   return `${HH}:${MM}:${SS},${ms}`

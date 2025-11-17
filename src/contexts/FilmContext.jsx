@@ -51,6 +51,7 @@ import {
   useReducer
 } from 'react'
 import { reducer, initialState } from './Reducer.jsx'
+import storage from '../utilities/storage.js'
 const origin = location.host.slice(0,4) === "stv."
   ? ""  // hosted by Express "http(s)://vo.domain/"
   : import.meta.env.VITE_ORIGIN // in development
@@ -77,13 +78,13 @@ export const FilmProvider = ({ children }) => {
   } = state
   const [ videoTime, setVideoTime ] = useState(0)
   const [ jumpToTime, setJumpToTime ] = useState()
-
+    
 
   // Callback from getRandomSample()
-  const setFilms = payload => {
+  const setFilms = films => {
     dispatch({
       type: "SET_FILMS",
-      payload
+      payload: { films, storage }
     })
   }
 
@@ -113,6 +114,9 @@ export const FilmProvider = ({ children }) => {
 
 
   const setLanguage = payload => {
+    const { field, code } = payload
+    storage.placeItems({ [videoId]: { [field]: code } })
+
     dispatch({
       type: "SET_LANGUAGE",
       payload
@@ -255,16 +259,20 @@ export const FilmProvider = ({ children }) => {
   }
 
 
-  const setCurrentTime = (seconds) => {
-    const milliseconds = parseInt(seconds * 1000, 10)
-    setVideoTime(milliseconds)
+  const setElapsed = elapsed => {
+    storage.placeItems({ [film.videoId]: { elapsed } })
+
+    dispatch({
+      type: "SET_ELAPSED",
+      payload: elapsed
+    })
   }
 
 
   const jumpTo = (milliseconds=0) => {
     setJumpToTime(milliseconds / 1000)
 
-    if (milliseconds) {
+    if (milliseconds > 0) {
       setVideoTime(milliseconds)
     }
   }
@@ -300,7 +308,8 @@ export const FilmProvider = ({ children }) => {
         changeLanguage,
 
         preload,
-        setCurrentTime,
+        setVideoTime,
+        setElapsed,
         jumpTo,
         setYouTubeProps,
         setTweak,

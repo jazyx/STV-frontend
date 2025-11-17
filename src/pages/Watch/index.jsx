@@ -38,7 +38,7 @@ export const Watch = () => {
     prePadding,
     controlSize
   } = useContext(FilmContext)
-  const { aspect, longestLine, videoId } = film
+  const { aspect, longestLine, videoId, elapsed } = film
   const navigate = useNavigate()
 
 

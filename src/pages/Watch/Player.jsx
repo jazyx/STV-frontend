@@ -5,7 +5,7 @@
 
 import { useRef, useEffect, useContext } from 'react'
 import YouTube from 'react-youtube'
-
+import { useAnimationFrame } from '../../hooks/useAnimationFrame'
 import { FilmContext } from '../../contexts'
 
 import { Loading } from './Loading'
@@ -18,7 +18,8 @@ import { SkipIntro, Controls } from '../../components/'
 export const Player = (props) => {
   const {
     youtube,
-    setCurrentTime,
+    setVideoTime,
+    setElapsed,
     jumpTo,
     jumpToTime,
   } = useContext(FilmContext)
@@ -29,6 +30,8 @@ export const Player = (props) => {
     isVista,
     isLetterbox
   } = props
+  
+  useAnimationFrame(trackEveryFrame)
 
   // youTube = {
   //   videoId,
@@ -43,6 +46,33 @@ export const Player = (props) => {
   // }
 
   const playerRef = useRef()
+  const minuteRef = useRef(0)
+
+
+  function trackEveryFrame() {
+    if (playerRef.current?.getCurrentTime) {
+      const currentTime = playerRef.current.getCurrentTime()
+
+      if (isNaN(currentTime)) {
+        return
+      } else if (currentTime > 20000) {
+        // For some reason getCurrentTime() is giving milliseconds
+        return console.log("how!?", currentTime)
+      }
+
+      const milliseconds = Math.floor(currentTime * 1000)
+      const minutes = Math.floor(currentTime / 60)
+
+      if (minuteRef.current !== minutes) {
+        // Update elapsed in localStorage every minute
+        minuteRef.current = minutes // no re-render
+        setElapsed(milliseconds)   // same render as setVideoTime
+      }
+
+      setVideoTime(milliseconds);
+    }
+  }
+
 
   // Create a className like "portrait" or null
   const className = (
@@ -55,9 +85,6 @@ export const Player = (props) => {
   .toLowerCase() //    "xxxxxx" || ""
   || null        //    "xxxxxx" || null
 
-  // console.log("className:", className)
-
-
   // HACK which should prevent postMessage from being blocked
   if (!window.YTConfig) {
     window.YTConfig = {
@@ -65,32 +92,6 @@ export const Player = (props) => {
     }
   } else {
     window.YTConfig.host = 'https://www.youtube.com'
-  }
-
-
-  const trackTime = () => {
-    if (playerRef.current) {
-      const player = playerRef.current
-
-      const startTracking = () => {
-        if (player && player.getCurrentTime) {
-          setCurrentTime(player.getCurrentTime());
-        }
-      }
-
-      // Stop polling if video is paused or ended
-      const stopTracking = () => clearInterval(interval)
-
-      // Every 100ms, get the current time
-      const interval = setInterval(startTracking, 100)
-
-      player.addEventListener('onStateChange', (event) => {
-        if (event.data === 2 || event.data === 0) {
-          // 2 = paused, 0 = ended
-          stopTracking()
-        }
-      });
-    }
   }
 
 
@@ -112,7 +113,7 @@ export const Player = (props) => {
     // ][data] || "UNEXPECTED VALUE"
 
     if (data === 1) {
-      trackTime()
+      // trackTime()
     }
   }
 
@@ -124,32 +125,39 @@ export const Player = (props) => {
 
   const seek = () => {
     if (jumpToTime) {
-      // Attempt to push the address bar off the mobile screen
-      window.scrollTo(0, 1)
 
-      if (playerRef.current) {
-        playerRef.current.seekTo(jumpToTime)
+      if (jumpToTime > 20000000) {
+        console.log("how!?", jumpToTime)
       }
+      if (playerRef.current && playerRef.current.seekTo) {
+        console.log("seeking", typeof jumpToTime, jumpToTime < 0)
 
-      jumpTo(0)
+        if (jumpToTime < 0) {
+          const newJump = Math.round(jumpToTime * 1000 + 1)
+          // console.log("stopping seek", newJump)
+          jumpTo(newJump)
+
+        } else {
+          try {
+            // console.log("jumpTo:", jumpToTime)
+            playerRef.current.seekTo(jumpToTime)
+            // console.log("currentTime:", playerRef.current.getCurrentTime())
+            jumpTo(0)
+            // console.log("success:", jumpToTime)
+
+          } catch (error) {
+            // Try again soon
+            // console.log("error:", error)
+            setTimeout(seek, 100)
+          }
+        }
+      }
     }
   }
 
 
-  useEffect(seek, [jumpToTime])
+  useEffect(seek, [jumpToTime, playerRef.current])
 
-
-
-  // return (
-  //   <Layout
-  //     youtube={youtube}
-  //     $ref={playerRef}
-  //     ready={!!playerRef.current}
-  //     id="youtube-player"   // for iframe
-  //     onReady={onReady}
-  //     onStateChange={onStateChange}
-  //   />
-  // )
 
   return (
     <>

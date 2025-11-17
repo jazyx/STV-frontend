@@ -71,18 +71,24 @@ const reducer = (state, action) => {
     case "SET_TWEAK":
       return setTweak(state, payload)
 
+    case "SET_ELAPSED":
+      return setElapsed(state, payload)
+
     default:
       return {...state}
   }
 }
 
 
-function setFilms( state, films ) {
+function setFilms( state, { films, storage }) {
   // Set default language for subtitles and transcript to VO
   films.forEach( film => {
-    const { vo, languages } = film
-    film.subtitles = vo
-    film.transcript = vo
+    const { videoId, vo, languages } = film
+    // Apply values saved in localStorage, if there are any
+    const saved = storage.getItem(videoId) || {}
+    film.subtitles  = saved.subtitles || vo
+    film.transcript = saved.transcript || vo
+    film.elapsed    = saved.elapsed || 0
 
     languages.forEach( language => {
       language.tweak = [ 0, 0 ] // [ stable, transient ]
@@ -292,6 +298,16 @@ const setYouTubeProps = (state, youtube) => ({ ...state, youtube })
 function changeLanguage(state, payload ) { // { field, code }
   state = setLanguage(state, payload)
   return setTimings(state)
+}
+
+
+const setElapsed = (state, elapsed) => {
+  let { film, films } = state
+  film.elapsed = elapsed
+
+  films = syncFilms(films, film)
+
+  return { ...state, films, ...film }
 }
 
 

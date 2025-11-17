@@ -12,7 +12,6 @@
  */
 
 
-import React from 'react'
 import { Selection } from './Selection'
 
 
@@ -55,7 +54,8 @@ export const Card = (props) => {
     $selected,
     selectFilm,
     subtitles,
-    transcript
+    transcript,
+    elapsed
   } = props
 
 
@@ -98,7 +98,8 @@ export const Card = (props) => {
   }
 
 
-  const options = { languages, subtitles, transcript }
+  const options = { languages, subtitles, transcript, elapsed }
+
   const display = ($selected)
     ? <div className="display">
         <p>{blurb}</p>

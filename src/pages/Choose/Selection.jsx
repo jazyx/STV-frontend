@@ -27,13 +27,15 @@ import { Language } from '../../components/Language'
 export const Selection = ({
   languages,
   subtitles,
-  transcript
+  transcript,
+  elapsed
 }) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const {
     setLanguage,
-    preload
+    preload,
+    jumpTo
   } = useContext(FilmContext)
 
   const select = ({ target }) => {
@@ -57,12 +59,49 @@ export const Selection = ({
     select
   }
 
+
+  const resume = () => {
+    startWatching()
+    // HACK: wait one second for the YouTube player to get together
+    setTimeout(() => jumpTo(elapsed), 1000)
+  }
+
+
   const startWatching = () => {
     // Start preloading SRT files and the YouTube player
     preload()
     // Show the Watch screen: Loading will show initially.
     navigate("/watch")
   }
+
+
+  const buttons = (elapsed)
+    ? (
+        <div className="buttons">
+            {elapsed && <button
+                className="continue primary"
+                onClick={resume}
+              >
+                {t("continue")}
+              </button>
+            }
+            <button
+              className="watch"
+              onClick={startWatching}
+            >
+              {t("watch")}
+            </button>
+          </div>
+      )
+    : (
+        <button
+          className="watch primary"
+          onClick={startWatching}
+        >
+          {t("watch")}
+        </button>
+      )
+
 
   return (
     <div className="selection">
@@ -73,12 +112,7 @@ export const Selection = ({
         <Language {...tProps}/>
       </div>
 
-      <button
-        className="watch primary"
-        onClick={startWatching}
-      >
-        {t("watch")}
-      </button>
+      {buttons}
   </div>
   )
 }
