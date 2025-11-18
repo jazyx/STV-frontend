@@ -29,7 +29,8 @@ export const msToHMS = ms => {
 }
 
 
-const REGEX = /(?<HH>\d+):(?<MM>\d+):(?<SS>\d+),(?<ms>\d+)/
+// const REGEX = /(?<HH>\d+):(?<MM>\d+):(?<SS>\d+),(?<ms>\d+)/
+const REGEX = /^((?<HH>\d{1,2}):(?=\d{1,2}:\d{1,2}))?((?<MM>\d{1,2}):)?(?<SS>\d{1,2})(,(?<ms>\d{1,3}))?$/
 export const hmsToMs = (string) => {
   const match = REGEX.exec(string)
   if (!match) {
@@ -38,7 +39,7 @@ export const hmsToMs = (string) => {
 
   let HH, MM, SS, ms, a
 
-  ([ , HH, MM, SS, ms ] = match);
+  ({ HH=0, MM=0, SS=0, ms=0 } = match.groups);
   ([ HH, MM, SS, ms ] = [ HH, MM, SS, ms ].map( string => (
     Number(string)
   )));

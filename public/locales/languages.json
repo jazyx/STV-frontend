@@ -4,6 +4,11 @@
     "flag": "flags/de.png",
     "emoji": "🇩🇪"
   },
+  "en-AU": {
+    "name": "Australian",
+    "flag": "flags/en-AU.png",
+    "emoji": "🇦🇺"
+  },
   "en-GB": {
     "name": "English",
     "flag": "flags/en-GB.png",
