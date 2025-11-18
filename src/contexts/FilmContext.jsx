@@ -269,11 +269,12 @@ export const FilmProvider = ({ children }) => {
   }
 
 
-  const jumpTo = (milliseconds=0) => {
-    setJumpToTime(milliseconds / 1000)
+  const jumpTo = (elapsed=0) => {
+    setJumpToTime(elapsed / 1000)
 
-    if (milliseconds > 0) {
-      setVideoTime(milliseconds)
+    if (elapsed > 0) {
+      storage.placeItems({ [film.videoId]: { elapsed } })
+      setVideoTime(elapsed)
     }
   }
 

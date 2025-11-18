@@ -49,6 +49,8 @@
   );
   --open-color: #000;
   --shadow: 3px 3px 8px #000;
+  --mask: #0006;
+  --gold: #cc9;
 
   /* Properties that will be set by JavaScript */
   --video-height: 100;
@@ -115,7 +117,6 @@ div.buttons .primary {
   margin-left: 0.5em;
   flex: 2
 }
-
 
 button,
 .button {
@@ -196,6 +197,10 @@ iframe {
 
         & h1 {
           line-height: 1em;
+
+          & span {
+            display: block;
+          }
         }
       }
 
@@ -459,7 +464,7 @@ iframe {
     white-space: pre-wrap;
     margin: 0;
     padding: 0.25em var(--pre-padpx);
-        
+
     & span {
       opacity: 0;
       -webkit-user-select: none;
@@ -471,10 +476,11 @@ iframe {
   & .film-wrapper { /* Wraps iframe#youtube-player + .subtitles */
     position: relative;
 
+
     & .subtitles {
       position: absolute;
       left: 0;
-      bottom: var(--sub-bottom); 
+      bottom: var(--sub-bottom);
       width: 100%;
       display: flex;
       justify-content: center;
@@ -482,9 +488,19 @@ iframe {
 
       & pre {
         color: #fff;
-        background-color: #0006;
+        background-color: var(--mask);
         width: fit-content;
         max-width: var(--video-width);
+
+        & u {
+          font-style: italic;
+          color: var(--gold);
+          font-weight: bold;
+        }
+
+        &:has(u) {
+          background-color: #0008;
+        }
       }
     }
 
@@ -515,6 +531,10 @@ iframe {
         background-color: #ff03;
       }
     }
+  }
+
+  & u {
+    text-decoration: none;
   }
 
   & .controls {

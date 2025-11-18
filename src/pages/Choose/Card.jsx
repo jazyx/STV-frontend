@@ -92,6 +92,9 @@ export const Card = (props) => {
   const blurb = languageData.blurb || ""
   let name = (languageData.name || [title])[0]
 
+  name = name.split("\n").map( line => (
+    <span>{line}</span>
+  ))
 
   const select = () => {
     selectFilm(videoId)

@@ -29,7 +29,6 @@ export const msToHMS = ms => {
 }
 
 
-// const REGEX = /(?<HH>\d+):(?<MM>\d+):(?<SS>\d+),(?<ms>\d+)/
 const REGEX = /^((?<HH>\d{1,2}):(?=\d{1,2}:\d{1,2}))?((?<MM>\d{1,2}):)?(?<SS>\d{1,2})(,(?<ms>\d{1,3}))?$/
 export const hmsToMs = (string) => {
   const match = REGEX.exec(string)
@@ -46,3 +45,8 @@ export const hmsToMs = (string) => {
 
   return (HH * 3600000) +(MM * 60000) + (SS * 1000) + ms
 }
+
+/*
+<span>
+— </span>
+*/
