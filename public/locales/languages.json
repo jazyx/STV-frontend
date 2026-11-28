@@ -9,6 +9,11 @@
     "flag": "flags/en-AU.png",
     "emoji": "🇦🇺"
   },
+  "en-CA": {
+    "name": "Canadian",
+    "flag": "flags/en-CA.png",
+    "emoji": "🇨🇦"
+  },
   "en-GB": {
     "name": "English",
     "flag": "flags/en-GB.png",

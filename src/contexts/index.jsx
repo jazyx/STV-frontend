@@ -1,5 +1,5 @@
 /**
- * Context.jsx
+ * Index.jsx
  * 
  * This is the first script run by App.jsx.
  * It exports a single Provider which wraps two specialist
@@ -41,7 +41,6 @@
  *     changeLanguage: <function to change language>
  */
 
-import React from 'react'
 
 import { WindowProvider, WindowContext } from './WindowContext'
 import { FilmProvider, FilmContext } from './FilmContext'
